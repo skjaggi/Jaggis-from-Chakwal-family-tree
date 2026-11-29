@@ -5,6 +5,8 @@
 // Group photos from the Faces page are Library items too (kind 'photo'): the
 // picture is kept for signed-in family only, and each tagged face shows the
 // person's name when you point at it or tap it.
+// Documents (kind 'document', 29 Nov 2026) are Library items too: a PDF or Word
+// file, kept for signed-in family only, that opens on the site (library-docs.js).
 import { family } from './family.js';
 import { config } from './config.js';
 import { store } from './data.js';
@@ -12,6 +14,7 @@ import { fullName, shortName } from './model.js';
 import { h, clear, toast, modal, field, select, confirmDialog, formatWhen } from './ui.js';
 import { personPicker } from './forms.js';
 import { forgetBlessings } from './blessings.js';
+import { openDocUpload, openDocViewer, libraryDocUrl, removeDocFiles, docFacts, isWord, downloadDoc } from './library-docs.js';
 
 const LIB = family.library;
 export const TOPICS = LIB.topics;
@@ -81,6 +84,7 @@ export function siteName(url) {
 
 export function kindOf(link) {
   if (link.kind === 'photo') return 'Photo';
+  if (link.kind === 'document') return 'Document';
   if (youTubeId(link.url) || /vimeo\.com|facebook\.com\/.*\/videos|dailymotion/i.test(link.url)) return 'Video';
   if (/\.pdf(\?|#|$)/i.test(link.url)) return 'Document';
   if (/books\.google|archive\.org\/details/i.test(link.url)) return 'Book';
@@ -134,7 +138,7 @@ async function saveLink(fields, id = null) {
   if (!error && id && !data?.length) throw new Error(NOT_YOURS);
   if (error) {
     if (/library_links_url_once|duplicate/i.test(error.message)) {
-      const same = (cache || []).find((l) => l.url.toLowerCase() === String(fields.url).toLowerCase());
+      const same = (cache || []).find((l) => l.url?.toLowerCase() === String(fields.url).toLowerCase());
       throw new Error(same
         ? `This link is already in the Library as "${same.title}". ${store.isAdmin ? 'Close this and use Edit on that card to change its title or note.' : 'It may still be waiting for approval.'}`
         : 'This link is already in the Library, or waiting for approval.');
@@ -153,6 +157,7 @@ async function setStatus(link, status, note = null) {
 
 async function removeLink(link) {
   if (link.photo_path) await store.sb.storage.from(PHOTO_BUCKET).remove([link.photo_path]).catch(() => {});
+  if (link.kind === 'document') await removeDocFiles(link);
   const { error } = await store.sb.from('library_links').delete().eq('id', link.id);
   if (error) throw error;
   forgetLibrary();
@@ -436,26 +441,28 @@ export function openLibraryForm({ link = null, prefill = {}, onDone = () => {} }
   image.addEventListener('change', () => { const u = normalizeUrl(url.value); preview.replaceChildren(u ? previewThumb(u, image.value.trim()) : ''); });
   const preview = h('div.lib-form-preview', v.url ? previewThumb(v.url, v.image_url) : null);
   // An older link with no picture yet: look for one when the admin opens it.
-  if (link && link.kind !== 'photo' && v.url && !youTubeId(v.url) && !v.image_url) setTimeout(lookUp, 0);
+  if (link && link.kind === 'link' && v.url && !youTubeId(v.url) && !v.image_url) setTimeout(lookUp, 0);
 
   const admin = store.isAdmin;
   const isPhoto = link?.kind === 'photo';
-  if (isPhoto) url.required = false;
+  const isDoc = link?.kind === 'document';
+  if (isPhoto || isDoc) url.required = false;
   const takenWhere = h('input', { type: 'text', maxlength: 120, placeholder: 'e.g. Delhi, at the wedding', value: v.taken_where || '' });
   const takenWhen = h('input', { type: 'text', maxlength: 60, placeholder: 'e.g. December 2019', value: v.taken_when || '' });
   const form = h('form.form.lib-form',
-    isPhoto ? null : h('p.form-note', admin
+    isPhoto || isDoc ? null : h('p.form-note', admin
       ? 'Paste the link, give it a short title, pick a topic, and tag anyone in the tree it is about. Your links go into the Library straight away.'
       : `Paste the link, give it a short title, pick a topic, and tag anyone in the tree it is about. The admin checks each link before it appears. Once approved you earn +${LIBRARY_BLESSINGS} blessings.`),
-    isPhoto ? null : field('Link (web address) *', url, 'Copy it from the address bar, or from Share → Copy link on YouTube.'),
-    isPhoto ? null : preview,
+    isDoc ? h('p.form-note', `${link.file_name || 'Document'} · ${docFacts(link)}`) : null,
+    isPhoto || isDoc ? null : field('Link (web address) *', url, 'Copy it from the address bar, or from Share → Copy link on YouTube.'),
+    isPhoto || isDoc ? null : preview,
     field('Title *', title),
-    h('div.row2', field('Topic', topic, topicHint), isPhoto ? null : field('Where it is from', source)),
+    h('div.row2', field('Topic', topic, topicHint), isPhoto || isDoc ? null : field('Where it is from', source)),
     newTopicBox,
     field('A few words about it', note),
     isPhoto ? h('div.row2', field('Where it was taken', takenWhere), field('When it was taken', takenWhen)) : null,
     isPhoto ? h('p.form-note', 'To change the names on the faces, tap Name the faces on the album page.') : field('People in the tree it is about', h('div', chips, picker)),
-    isPhoto ? null : h('details.lib-more', h('summary', 'More options'),
+    isPhoto || isDoc ? null : h('details.lib-more', h('summary', 'More options'),
       field('Picture link', image, 'Filled in by itself when the website offers a picture. Paste a different picture link to change it, or clear it for no picture.')),
     h('p.form-note', 'Only signed-in family members can see the Library.'),
     h('div.form-actions',
@@ -463,8 +470,8 @@ export function openLibraryForm({ link = null, prefill = {}, onDone = () => {} }
       h('button.btn.primary', { type: 'submit' }, link ? 'Save' : admin ? 'Add to the Library' : 'Send for approval')));
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const u = isPhoto ? null : normalizeUrl(url.value);
-    if (!u && !isPhoto) return toast('That doesn\'t look like a web link. It should start with https://', 'error');
+    const u = isPhoto || isDoc ? null : normalizeUrl(url.value);
+    if (!u && !isPhoto && !isDoc) return toast('That doesn\'t look like a web link. It should start with https://', 'error');
     const img = image.value.trim();
     if (img && !/^https:\/\/\S+$/i.test(img)) return toast('The picture link should start with https://', 'error');
     let topicName = topic.value;
@@ -480,6 +487,7 @@ export function openLibraryForm({ link = null, prefill = {}, onDone = () => {} }
     try {
       await saveLink(isPhoto
         ? { title: title.value.trim(), topic: topicName, note: note.value.trim() || null, taken_where: takenWhere.value.trim() || null, taken_when: takenWhen.value.trim() || null }
+        : isDoc ? { title: title.value.trim(), topic: topicName, note: note.value.trim() || null, person_ids: people }
         : {
           url: u, title: title.value.trim(), source: source.value.trim() || null, topic: topicName,
           note: note.value.trim() || null, person_ids: people, visibility: 'family', image_url: img || null,
@@ -492,7 +500,7 @@ export function openLibraryForm({ link = null, prefill = {}, onDone = () => {} }
       btn.disabled = false;
     }
   });
-  const m = modal(isPhoto ? 'Edit photo' : link ? 'Edit library link' : admin ? 'Add a link to the Library' : 'Suggest a link for the Library', form, { guard: true });
+  const m = modal(isPhoto ? 'Edit photo' : isDoc ? 'Edit document' : link ? 'Edit library link' : admin ? 'Add a link to the Library' : 'Suggest a link for the Library', form, { guard: true });
   setTimeout(() => (link ? title : url).focus(), 50);
   return m;
 }
@@ -517,6 +525,7 @@ async function linkPreview(u) {
 
 function card(link, { onChange, onPerson, tools = true }) {
   if (link.kind === 'photo') return photoCard(link, { onChange, onPerson, tools });
+  if (link.kind === 'document') return docCard(link, { onChange, onPerson, tools });
 
   const kind = kindOf(link);
   const yt = youTubeId(link.url);
@@ -626,13 +635,45 @@ function photoCard(link, { onChange, onPerson, tools, album = null }) {
         actions.length ? h('span.lib-actions', actions) : null)));
 }
 
+// A document: a picture of its first page; tap to read it on the site.
+function docCard(link, { onChange, onPerson, tools }) {
+  const word = isWord(link);
+  const open = () => openDocViewer(link, { onPerson });
+  const media = h('div.lib-media.lib-doc-media.no-thumb',
+    h('span.lib-tile.lib-doc-tile', h('span.lib-tile-icon', KIND_ICON.Document), h('span', word ? 'Word document' : 'PDF document')),
+    h('button.lib-media-link', { type: 'button', 'aria-label': `Read ${link.title}`, onclick: open }));
+  if (link.cover_path) {
+    libraryDocUrl(link.cover_path).then((u) => {
+      if (!u) return;
+      media.prepend(h('img', { src: u, alt: '', loading: 'lazy', onload: () => media.classList.remove('no-thumb'), onerror: (e) => e.target.remove() }));
+    }).catch(() => {});
+  }
+  const people = (link.person_ids || []).map((id) => store.fam.byId.get(id)).filter(Boolean);
+  const actions = cardActions(link, onChange, tools);
+  return h('article.lib-card.lib-doc-card', { 'data-id': link.id },
+    media,
+    h('div.lib-body',
+      cardTags(link, 'Document'),
+      h('h3.lib-title', h('button.link', { type: 'button', onclick: open }, link.title)),
+      h('p.lib-source', docFacts(link)),
+      link.note ? h('p.lib-note', link.note) : null,
+      peopleLine(people, onPerson),
+      link.status === 'declined' && link.review_note ? h('p.muted.small', `Admin's note: ${link.review_note}`) : null,
+      h('div.lib-foot',
+        word
+          ? h('button.linkish.lib-open', { type: 'button', onclick: () => downloadDoc(link) }, '⬇ Download')
+          : h('button.linkish.lib-open', { type: 'button', onclick: open }, 'Read it'),
+        actions.length ? h('span.lib-actions', actions) : null)));
+}
+
 function cardActions(link, onChange, tools) {
   const isMine = store.signedIn && link.submitted_by === store.session?.user.id;
   const actions = [];
   if (!tools) { /* the Review page has its own buttons */ } else if (store.isAdmin) {
     actions.push(h('button.btn.small.ghost', { type: 'button', onclick: () => openLibraryForm({ link, onDone: onChange }) }, 'Edit'));
     actions.push(h('button.btn.small.ghost.danger', { type: 'button', onclick: async () => {
-      if (!(await confirmDialog(`Remove "${link.title}" from the Library? This can't be undone, but you can add the link again later.`, 'Remove'))) return;
+      const what = link.kind === 'document' ? 'the document' : link.kind === 'photo' ? 'the photo' : 'the link';
+      if (!(await confirmDialog(`Remove "${link.title}" from the Library? This can't be undone, but you can add ${what} again later.`, 'Remove'))) return;
       try { await removeLink(link); toast('Removed from the Library.'); onChange(); } catch (e) { toast(e.message, 'error'); }
     } }, 'Remove'));
   } else if (isMine && link.status === 'pending') {
@@ -679,13 +720,13 @@ export async function renderLibrary(page, { person = null, photo = null, onSignI
       if (topic !== 'All' && l.topic !== topic) return false;
       if (!words.length) return true;
       const names = (l.person_ids || []).map((id) => store.fam.byId.get(id)).filter(Boolean).map((p) => fullName(p)).join(' ');
-      const text = [l.title, l.note, l.source, l.topic, siteName(l.url), names].join(' ').toLowerCase();
+      const text = [l.title, l.note, l.source, l.topic, l.url ? siteName(l.url) : '', l.file_name, names].join(' ').toLowerCase();
       return words.every((w) => text.includes(w));
     });
-    count.textContent = live.length ? `${list.length} of ${live.length} links` : '';
+    count.textContent = live.length ? `${list.length} of ${live.length} items` : '';
     clear(grid, list.length
       ? list.map((l) => card(l, { onChange: refresh, onPerson: goToPerson }))
-      : h('p.empty.lib-empty', live.length ? 'Nothing matches. Try another word or topic.' : 'The Library is empty so far. Be the first to add a link!'));
+      : h('p.empty.lib-empty', live.length ? 'Nothing matches. Try another word or topic.' : 'The Library is empty so far. Be the first to add a link or a document!'));
   };
 
   const topics = ['All', ...TOPICS.filter((t) => live.some((l) => l.topic === t)), ...new Set(live.map((l) => l.topic).filter((t) => !TOPICS.includes(t)))];
@@ -698,8 +739,11 @@ export async function renderLibrary(page, { person = null, photo = null, onSignI
   const search = h('input.lib-search', { type: 'search', placeholder: 'Search the Library…', 'aria-label': 'Search the Library' });
   search.addEventListener('input', () => { query = search.value; draw(); });
 
+  const prefill = about ? { person_ids: [about.id] } : {};
   const addBtn = signedIn
-    ? h('button.btn.primary', { type: 'button', onclick: () => openLibraryForm({ prefill: about ? { person_ids: [about.id] } : {}, onDone: refresh }) }, store.isAdmin ? '+ Add a link' : '+ Suggest a link')
+    ? h('div.lib-add',
+      h('button.btn.primary', { type: 'button', onclick: () => openLibraryForm({ prefill, onDone: refresh }) }, store.isAdmin ? '+ Add a link' : '+ Suggest a link'),
+      h('button.btn.primary', { type: 'button', onclick: () => openDocUpload({ prefill, onDone: refresh }) }, '+ Upload a document'))
     : store.preview ? null : h('button.btn', { type: 'button', onclick: () => onSignIn?.() }, 'Sign in to suggest a link');
 
   draw();
@@ -711,9 +755,9 @@ export async function renderLibrary(page, { person = null, photo = null, onSignI
     h('div.lib-head',
       h('div', h('h1', 'Family Library'),
         h('p.muted', LIB.blurb,
-          h('a', { href: 'help.html#library' }, 'How to add a link'))),
+          h('a', { href: 'help.html#library' }, 'How to add a link or a document'))),
       addBtn),
-    waitingForAdmin ? h('p.notice.lib-notice', `${waitingForAdmin} suggested link${waitingForAdmin > 1 ? 's are' : ' is'} waiting for your approval. `, h('a', { href: '#/review' }, 'Review them')) : null,
+    waitingForAdmin ? h('p.notice.lib-notice', `${waitingForAdmin} Library suggestion${waitingForAdmin > 1 ? 's are' : ' is'} waiting for your approval. `, h('a', { href: '#/review' }, 'Review them')) : null,
     mineWaiting.length ? h('section.lib-mine',
       h('h2', 'Your suggestions waiting for approval'),
       h('p.muted.small', 'Only you and the admin can see these until they are approved.'),
@@ -758,7 +802,9 @@ export function personLibrary(id) {
   if (store.preview || !store.signedIn) return box;
   linksAbout(id).then((links) => {
     const p = store.fam.byId.get(id);
-    const add = store.signedIn ? h('button.btn.small.ghost', { type: 'button', onclick: () => openLibraryForm({ prefill: { person_ids: [id] } }) }, `+ Add a link about ${shortName(p)}`) : null;
+    const add = store.signedIn ? h('div.lib-person-add',
+      h('button.btn.small.ghost', { type: 'button', onclick: () => openLibraryForm({ prefill: { person_ids: [id] } }) }, `+ Add a link about ${shortName(p)}`),
+      h('button.btn.small.ghost', { type: 'button', onclick: () => openDocUpload({ prefill: { person_ids: [id] } }) }, '+ Upload a document')) : null;
     if (!links.length && !add) return;
     clear(box,
       h('h3', 'In the Library'),
@@ -766,8 +812,10 @@ export function personLibrary(id) {
         h('span.lib-k', { 'aria-hidden': 'true' }, KIND_ICON[kindOf(l)]),
         l.kind === 'photo'
           ? h('button.link', { type: 'button', onclick: () => openPhotoViewer(l) }, l.title)
+          : l.kind === 'document'
+          ? h('button.link', { type: 'button', onclick: () => openDocViewer(l, { onPerson: goToPerson }) }, l.title)
           : h('a', { href: l.url, target: '_blank', rel: 'noopener' }, l.title),
-        l.source ? h('span.muted.small', ` · ${l.source}`) : null))) : h('p.muted.small', 'No videos, articles or photos about them yet.'),
+        l.source ? h('span.muted.small', ` · ${l.source}`) : null))) : h('p.muted.small', 'No videos, articles, photos or documents about them yet.'),
       links.length ? h('a.small', { href: `#/library?person=${id}` }, links.length > 5 ? `See all ${links.length} in the Library` : 'See in the Library') : null,
       add);
     box.hidden = false;
@@ -783,7 +831,7 @@ export async function libraryReviewSection(onChange, nameOf = () => 'A family me
   const waiting = (await loadLibrary(true)).filter((l) => l.status === 'pending');
   if (!waiting.length) return null;
   return h('section.lib-review',
-    h('h2', `Library links suggested (${waiting.length})`),
+    h('h2', `Library suggestions (${waiting.length})`),
     waiting.map((l) => {
       const note = h('input', { type: 'text', placeholder: 'Note to the member (optional)' });
       const buttons = h('div.form-actions',

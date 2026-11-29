@@ -21,7 +21,7 @@ export const family = {
   library: {
     blurb: 'Videos, articles, family photos and other writing about the Jaggis of Chakwal and the places our family comes from, collected by the family. ',
     menuTitle: 'Videos and articles about the family and Chakwal',
-    topics: ['Chakwal history', 'Partition 1947', 'Arya High School', 'Family members', 'Family photos', 'Places today', 'Other'],
+    topics: ['Chakwal history', 'Partition 1947', 'Arya High School', 'Family members', 'Family photos', 'Family stories', 'Places today', 'Other'],
     defaultTopic: 'Chakwal history',
     titleExample: 'e.g. Chakwal before Partition',
     // Words that suggest a topic for a new link, checked in this order.
