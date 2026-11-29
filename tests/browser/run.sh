@@ -34,6 +34,7 @@ node book-broken-photos.cjs
 node ai-shots.cjs
 node faces.cjs
 node album-names.cjs
+node storage.cjs
 # Help and Ancestors pages share the tree's top bar.
 (cd ../.. && node scripts/build-public-pages.mjs --from site/data/seed.json >/dev/null)
 node page-header-shots.cjs >/dev/null

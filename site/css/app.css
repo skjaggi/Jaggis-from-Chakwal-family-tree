@@ -1063,3 +1063,37 @@ details.menu .caret { font-size: 0.8em; color: var(--muted); }
     background: var(--surface-2); padding: 8px 12px; width: 100%;
   }
 }
+
+/* ---------------------------------------------------------------- Storage page (site owner only) */
+.storage-page { max-width: 900px; }
+.storage-page h2 { font-size: 1.15rem; margin: 0 0 4px; }
+.owner-note { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; margin: 0 0 16px; }
+.site-card, .storage-alerts { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; margin: 0 0 16px; }
+.site-card.later { box-shadow: none; border-style: dashed; background: transparent; }
+.site-card.later p { margin: 0; }
+.meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 12px 0; }
+.meter { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; background: var(--surface); }
+.meter-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.9rem; }
+.meter-label { font-weight: 700; }
+.meter-state { font-weight: 700; }
+.meter.ok .meter-state { color: var(--ok-ink); }
+.meter.warn { background: var(--warn-bg); }
+.meter.warn .meter-state { color: var(--warn-ink); }
+.meter.full { border-color: var(--danger); border-width: 2px; }
+.meter.full .meter-state { color: var(--danger); }
+.meter-value { font-size: 1.8rem; font-weight: 700; line-height: 1.2; margin: 6px 0 8px; font-variant-numeric: tabular-nums; }
+.meter.unknown .meter-value { font-size: 1.2rem; }
+.meter-of { display: inline-block; white-space: nowrap; font-size: 0.9rem; font-weight: 400; color: var(--muted); }
+.meter-bar { height: 10px; border-radius: 5px; background: var(--surface-2); overflow: hidden; }
+.meter-bar span { display: block; height: 100%; border-radius: 5px; background: var(--accent); }
+.meter.warn .meter-bar span { background: #c98a00; }
+.meter.full .meter-bar span { background: var(--danger); }
+.meter-note { font-size: 0.85rem; color: var(--muted); margin: 8px 0 0; }
+.storage-more { margin-top: 10px; }
+.storage-more summary { cursor: pointer; font-weight: 700; padding: 8px 0; min-height: 44px; display: flex; align-items: center; }
+.storage-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.storage-table th, .storage-table td { text-align: left; padding: 7px 8px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.storage-table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.storage-table .file { overflow-wrap: anywhere; }
+.storage-table .file .muted { display: block; font-size: 0.8rem; }
+.storage-alerts p { margin: 4px 0 12px; }

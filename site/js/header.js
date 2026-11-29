@@ -26,6 +26,8 @@ export function navItems({ base = '', active = null, root = null, count = 0, onS
     mine: () => (signed ? tab('mine', `${base}#/mine`, 'My changes') : null),
     blessings: () => (signed && !store.preview ? tab('blessings', `${base}#/blessings`, 'My blessings') : null),
     invite: () => (signed ? tab('invite', `${base}#/invite`, 'Invite a relative') : null),
+    // The site owner only (not other admins): how full the free plan is.
+    storage: () => (store.isOwner ? tab('storage', `${base}#/storage`, 'Storage', { title: 'How full the site is (only you can see this)' }) : null),
     members: () => (store.isAdmin ? tab('members', `${base}#/members`, 'Members') : null),
     book: () => (store.isAdmin ? tab('book', `${base}#/book`, 'Book maker', { title: 'Make a printed family book from the tree' }) : null),
     ai: () => (store.isAdmin && !store.preview ? tab('ai', `${base}#/ai`, 'Ask AI', { title: 'Ask questions about the family, and search the web about ancestors (pilot)' }) : null),
@@ -35,7 +37,7 @@ export function navItems({ base = '', active = null, root = null, count = 0, onS
   };
   const make = (keys) => keys.map((k) => items[k]()).filter(Boolean);
   const more = ['dashboard', 'ancestors', 'export', ...(signed ? [] : ['theme'])];
-  const mine = ['mine', 'blessings', 'invite', 'theme', 'signout'];
+  const mine = ['mine', 'blessings', 'invite', 'storage', 'theme', 'signout'];
   const admin = ['members', 'book', 'ai', 'viewas'];
   const showAdmin = store.isAdmin || store.isRealAdmin;
   const wideOnly = (e) => { if (e) e.classList.add('wide-nav'); return e; };

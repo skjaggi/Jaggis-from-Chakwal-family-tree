@@ -29,6 +29,12 @@ export const store = {
   // ones wait in `real`. Nothing can be saved or sent in that mode.
   viewAs: null,
   real: null,
+  // The site owner (one step above the admins): only they see the Storage
+  // page. The database decides (public.is_site_owner); hidden in "View as".
+  siteOwner: false,
+  get isOwner() {
+    return this.siteOwner && !this.viewAs;
+  },
   get isRealAdmin() {
     return (this.viewAs ? this.real.profile : this.profile)?.role === 'admin';
   },
@@ -97,10 +103,18 @@ export async function refreshProfile() {
 
 async function loadProfile() {
   store.profile = null;
+  store.siteOwner = false;
   if (!store.session) return;
   const { data, error } = await store.sb.from('profiles').select('*').eq('id', store.session.user.id).maybeSingle();
   if (error) console.warn('profile', error);
   store.profile = data;
+  if (data) {
+    // Before the owner SQL is run this function does not exist: no owner then.
+    try {
+      const { data: owner } = await store.sb.rpc('is_site_owner');
+      store.siteOwner = owner === true;
+    } catch { /* not the owner */ }
+  }
   await loadManaged();
 }
 
@@ -626,4 +640,23 @@ export async function sendWeeklySummary() {
     throw new Error(msg === 'not_configured' ? 'The email sender is not set up yet: save GMAIL_APP_PASSWORD in Supabase → Edge Functions → Secrets.' : msg);
   }
   return `Summary sent to ${(data?.to || []).join(', ')}.`;
+}
+
+// Site owner only: how full the free plan is (the database refuses everyone else).
+export async function storageReport() {
+  const { data, error } = await store.sb.rpc('owner_storage_report');
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+// Site owner only: email the storage numbers now (the same email the daily
+// check sends when a site passes 80%).
+export async function emailStorageNow() {
+  const { data, error } = await store.sb.functions.invoke('storage-alert', { body: {} });
+  if (error) {
+    let msg = error.message;
+    try { msg = (await error.context.json()).error || msg; } catch { /* keep the generic message */ }
+    throw new Error(msg === 'not_configured' ? 'The email sender is not set up yet: save GMAIL_APP_PASSWORD in Supabase → Edge Functions → Secrets.' : msg);
+  }
+  return `Sent to ${(data?.to || []).join(', ')}.`;
 }

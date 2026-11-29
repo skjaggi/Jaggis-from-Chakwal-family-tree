@@ -167,6 +167,7 @@ export function createClient() {
         setTimeout(() => { f.status = 'pending'; }, window.__FAKE_AI_WAIT__ ?? 3000);
         return { data: { id: f.id, today: 0.36, cap: 2 }, error: null };
       }
+      if (name === 'storage-alert') return { data: { sent: true, to: ['me@example.com'] }, error: null };
       if (name === 'weekly-summary') return { data: { sent: true, to: ['me@example.com'] }, error: null };
       return { data: { sent: true }, error: null };
     } },
@@ -204,6 +205,16 @@ export function createClient() {
       }
       // A shared book opens by its token, for anyone (no listing).
       if (name === 'shared_book') { const r = db.book_shares.find((x) => x.token === args.t); return { data: r ? [{ title: r.title, snapshot: r.snapshot, updated_at: r.updated_at }] : [], error: null }; }
+      // The site owner's Storage page (window.__FAKE_SITE_OWNER__).
+      if (name === 'is_site_owner') return { data: !!window.__FAKE_SITE_OWNER__, error: null };
+      if (name === 'owner_storage_report') {
+        if (!window.__FAKE_SITE_OWNER__) return { data: null, error: { message: 'Only the site owner can see storage limits' } };
+        const MB = 1024 * 1024;
+        return { data: window.__FAKE_STORAGE__ || { checked_at: new Date().toISOString(), db_bytes: 38 * MB, db_limit: 500 * MB, files_bytes: 742 * MB, files_count: 1268, files_limit: 1024 * MB,
+          buckets: [{ bucket: 'library-photos', files: 214, bytes: 401 * MB }, { bucket: 'photos-branch', files: 690, bytes: 236 * MB }, { bucket: 'library-docs', files: 12, bytes: 61 * MB }, { bucket: 'photos-public', files: 340, bytes: 41 * MB }, { bucket: 'photos-pending', files: 12, bytes: 3 * MB }],
+          biggest: [['library-docs', 'family-history.pdf', 18.2], ['library-photos', 'wedding-1968.jpg', 9.6], ['library-photos', 'diwali-2019.jpg', 8.8], ['library-photos', 'reunion-2024.jpg', 8.1], ['library-docs', 'old-letters.pdf', 7.4]]
+            .map(([bucket, n, m], i) => ({ bucket, name: 'abc/' + n, bytes: Math.round(m * MB), created_at: new Date(Date.now() - (i + 2) * 9 * 864e5).toISOString() })) }, error: null };
+      }
       if (name === 'member_name') return { data: 'Cousin Neha', error: null };
       if (name === 'undo_change_request') { const r = db.change_requests.find(x => x.id === args.request_id); r.status = 'undone'; return { data: null, error: null }; }
       if (name === 'person_history') {
