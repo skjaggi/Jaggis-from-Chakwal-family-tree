@@ -503,3 +503,53 @@ select pg_temp.expect((select count(*) from storage.objects where bucket_id = 'l
 set local role anon;
 select pg_temp.expect((select count(*) from public.library_links where kind = 'photo') = 0, 'visitors never see group photos');
 rollback;
+
+-- Library documents (29 Nov 2026): family only, wait for approval, files in their own folder
+begin;
+alter table storage.objects enable row level security;
+grant select, insert, delete on storage.objects to authenticated;
+set local role authenticated;
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+insert into public.library_links (id, kind, title, topic, visibility, file_type, file_path, cover_path, file_name, file_size, page_count, person_ids)
+  values ('33333333-3333-3333-3333-333333333333', 'document', 'From Chakwal to Haryana', 'Family stories', 'family', 'pdf',
+          '33333333-3333-3333-3333-333333333333/document.pdf', '33333333-3333-3333-3333-333333333333/cover.jpg', 'Family history.pdf', 129210, 3,
+          array[pg_temp.pid('Sunil Kumar')]);
+select pg_temp.expect((select status from public.library_links where kind = 'document') = 'pending', 'a member''s document waits for approval');
+insert into storage.objects (bucket_id, name) values ('library-docs', '33333333-3333-3333-3333-333333333333/document.pdf');
+insert into storage.objects (bucket_id, name) values ('library-docs', '33333333-3333-3333-3333-333333333333/cover.jpg');
+select pg_temp.expect((select count(*) from storage.objects where bucket_id = 'library-docs') = 2, 'sender stores and sees their document and its first-page picture');
+do $$ begin
+  begin
+    insert into public.library_links (id, kind, title, visibility, file_type, file_path)
+      values ('44444444-4444-4444-4444-444444444444', 'document', 'Public?', 'public', 'pdf', '44444444-4444-4444-4444-444444444444/document.pdf');
+    raise exception 'FAILED: a document was made public';
+  exception when check_violation then raise notice 'ok: documents are family only';
+  end;
+  begin
+    insert into public.library_links (id, kind, title, visibility, file_type, file_path)
+      values ('44444444-4444-4444-4444-444444444444', 'document', 'Odd path', 'family', 'pdf', '44444444-4444-4444-4444-444444444444/../x.exe');
+    raise exception 'FAILED: a document with an odd file name';
+  exception when check_violation then raise notice 'ok: a document''s file has a fixed name in its own folder';
+  end;
+  begin
+    insert into storage.objects (bucket_id, name) values ('library-docs', '33333333-3333-3333-3333-333333333333/other.pdf');
+    raise exception 'FAILED: an extra file stored in a document''s folder';
+  exception when insufficient_privilege then raise notice 'ok: only the document and its picture go in its folder';
+  end;
+  begin
+    insert into storage.objects (bucket_id, name) values ('library-docs', '22222222-2222-2222-2222-222222222222/document.pdf');
+    raise exception 'FAILED: document stored without a Library item';
+  exception when insufficient_privilege then raise notice 'ok: a Library document needs its Library item';
+  end;
+end $$;
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+select pg_temp.expect((select count(*) from storage.objects where bucket_id = 'library-docs') = 0, 'other members cannot open a document waiting for approval');
+update public.library_links set title = 'Not mine' where kind = 'document';
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select pg_temp.expect((select title from public.library_links where kind = 'document') = 'From Chakwal to Haryana', 'members cannot edit someone else''s document');
+update public.library_links set status = 'approved' where kind = 'document';
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+select pg_temp.expect((select count(*) from storage.objects where bucket_id = 'library-docs') = 2, 'family members open an approved document');
+reset role;
+select pg_temp.expect(exists (select 1 from public.blessings_ledger() where kind = 'library' and reason like '%Chakwal to Haryana'), 'an approved document earns blessings like a link');
+rollback;

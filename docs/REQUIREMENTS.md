@@ -43,7 +43,7 @@ Related project: a printed **coffee table book**, *Jaggis of Chakwal* (about 50 
 | Member | A relative who was invited and signed in | Everything a visitor can, plus Branch-only details for their branch; the Library and Family Album; claim their own box; suggest additions and edits; add photos; suggest Library links; invite relatives; add open questions; earn Blessings. |
 | Branch admin | Any member who has claimed their own box ("This is me") | Changes to their own family go live straight away (see 5.2); approve or decline other members' suggestions for their part of the tree under **Review**. |
 | Admin | Sunil (and others given the Admin role, such as Suraj) | Everything: edit anything directly, approve or decline all changes, Undo, remove people and links, manage members, send emails, give or take back blessings, see visit reports. |
-| Site owner | Sunil only (one step above Admin) | Everything an admin can, plus the **Storage** page (8.16). Kept in its own table (`site_owners`), not in a member's role, so no admin can give it to themselves. |
+| Site owner | Sunil only (one step above Admin) | Everything an admin can, plus the **Storage** page (8.17). Kept in its own table (`site_owners`), not in a member's role, so no admin can give it to themselves. |
 
 An admin can change any member's role on the Members page.
 
@@ -210,7 +210,7 @@ Members earn blessings ✦ for approved contributions (own-family changes count 
 
 ### 8.7 Family Library
 
-- Library page with videos, articles and writing about the Jaggis of Chakwal, grouped by topic buttons, with search. YouTube videos play on the page with automatic thumbnails; other links open on their own site. When a link from another site is pasted, its own preview picture (the one WhatsApp shows) and title fill in by themselves, found by the link-preview function on the server (signed-in members only; it reads public pages and saves nothing); the picture can be changed or cleared under More options. Older links with no picture get one when the admin opens the Library (up to 12 per visit; each link at most once a month on that device). When a website offers no picture (X, Facebook, PDFs), the card shows the headline newspaper style, with the website's name and small logo (from Google's public site-icon service).
+- Library page with videos, articles, documents (8.16) and writing about the Jaggis of Chakwal, grouped by topic buttons, with search. YouTube videos play on the page with automatic thumbnails; other links open on their own site. When a link from another site is pasted, its own preview picture (the one WhatsApp shows) and title fill in by themselves, found by the link-preview function on the server (signed-in members only; it reads public pages and saves nothing); the picture can be changed or cleared under More options. Older links with no picture get one when the admin opens the Library (up to 12 per visit; each link at most once a month on that device). When a website offers no picture (X, Facebook, PDFs), the card shows the headline newspaper style, with the website's name and small logo (from Google's public site-icon service).
 - Members **suggest a link** (title, topic, a note, people it is about); the form suggests a topic, and **+ New topic…** adds one. The link waits for admin approval under Review (Approve, Decline, Edit first); the member sees it as Waiting for approval and can withdraw it. Duplicate links are refused.
 - Links tagged with a person show on their card under **In the Library**, with **+ Add a link about…**.
 - Admin links go in straight away; the admin can edit or remove any link.
@@ -310,7 +310,19 @@ Sunil (24 Nov 2026): after a group photo is used on the Faces page, offer to kee
 - **Database:** `library_links` gains `kind`, `photo_path`, `faces`, `taken_where`, `taken_when`, `added_by_name`; `url` may be empty for photos; bucket `library-photos` with its own rules; `storage_in_family()` knows the bucket. Script `supabase/updates/2026-11-24-library-photos.sql`, rollback `2026-11-24-library-photos.rollback.sql`. Needs Sunil's OK before it runs on the family database. On this site `storage_in_family()` does not exist (one family), so the script has no such part.
 - **Tests:** database rules in `supabase/tests/policy-tests.sql`; screens in `tests/browser/faces.cjs` with a made-up cartoon group photo (`tests/browser/book-photos/group-sample.jpg`), never a real family photo.
 
-### 8.16 Storage page (site owner only)
+### 8.16 Documents in the Library
+
+Sunil (29 Nov 2026): family members can attach a document to the Library, such as a PDF with a family story. Built on this site first; the family product follows once Sunil has tried it.
+
+- **Upload:** "+ Upload a document" on the Library page (beside "+ Suggest a link") and on a person's card under "In the Library" (that person tagged). Accepts one PDF, one Word file (.docx, .doc), or several photos of pages, which the browser puts together into one PDF (one page per photo, A4 wide, at most 2000 px, in file-name order, up to 200 photos). Up to 25 MB. Title (filled in from the PDF's own title or the file name), topic (starts at the new topic "Family stories"), a few words, people tagged. Locked (password) or broken PDFs and other file types get a plain message.
+- **Approval and blessings:** as for links: a member's document waits under Review (the admin can read it first, Edit first, Approve, Decline); the admin's go in at once; +3 blessings when approved. A member can withdraw theirs while it waits.
+- **Privacy:** documents are always "family" (members only), kept in the private storage bucket `library-docs`, opened with short-lived links.
+- **Library card:** a picture of the first page (made in the browser with pdf.js when uploading, `cover.jpg`), title, "PDF · 3 pages · 126 KB", the words, the people; "Read it" (Word files: "⬇ Download"). Search also finds the file name.
+- **Reading on the site:** a large window with the topic, facts, who added it and when, the words, the people (links to the tree), "⬇ Download" (saved under its original file name), "Open in a new tab" (the device's own PDF reader), and − / + size (50% to 300%). Pages are drawn by pdf.js (pdfjs-dist 4.10.38, legacy build for older phones, loaded from jsDelivr only when needed) as they scroll into view. Word files: a note and Download.
+- **Person card:** documents tagged with someone are listed under "In the Library" (📄) and open in the same window.
+- **Database:** `library_links` gains `file_path` (`<id>/document.pdf|docx|doc`), `cover_path` (`<id>/cover.jpg`), `file_name`, `file_type`, `file_size`, `page_count`; kind `document` in the `library_links_kind_ok` rule (family only, fixed file names in the item's own folder). Bucket `library-docs` (private, 25 MB, PDF / Word / JPEG) with rules: the sender or admin stores only that item's file and picture; family members read approved ones, the sender reads theirs while waiting, the admin reads all; removed with the item. Script `supabase/updates/2026-11-29-library-documents.sql` (takes a safety copy of the Library table first), rollback `2026-11-29-library-documents.rollback.sql`.
+- **Tests:** database rules in `supabase/tests/policy-tests.sql`; screens in `tests/browser/library-docs.cjs` (a made-up PDF; `DOC_PDF=file` uses a real one for previews).
+### 8.17 Storage page (site owner only)
 
 Sunil (29 Nov 2026): a dashboard of the storage limits, visible only to him, even though others are admins. Built here first; the family product's card is added later.
 
@@ -373,6 +385,7 @@ Sunil (29 Nov 2026): a dashboard of the storage limits, visible only to him, eve
 | 24 Nov 2026 | Sunil: the top menu had too many items. Keep Tree, List, Library, Help (and Review) on top and put the rest under More, My account and Admin; on phones one ☰ Menu sheet. "Faces" becomes a button on the tree, "Add people from a group photo", with numbered steps. Tried on the product site first; Sunil tested it there and asked for the same here (24 Nov 2026). Ancestors goes under More. |
 | 24 Nov 2026 | Sunil: Faces from a group photo, the Family Album (opens like a book, names on faces, where and when, who added it) and "+ Add photo to album" were tried on the product site first and then added here. Album photos are for signed-in family only. |
 | 24 Nov 2026 | Sunil: the Library and photo albums must not be visible to visitors, on both sites. Visitors no longer see the Library at all. |
+| 29 Nov 2026 | Sunil: family members can upload documents (PDF family stories) to the Library, with admin approval; on this site first, then the family product. |
 
 ## 11. Open questions
 
@@ -389,6 +402,7 @@ Newest first. Each feature pull request adds a line.
 | Date | Pull request | Change |
 |---|---|---|
 | 29 Nov 2026 | | **Storage page for the site owner** (Sunil asked for a storage-limits dashboard only he can see). New Site owner role above Admin; **My account › Storage** shows files against 1 GB, database against 500 MB, a link for monthly downloads, space by kind of file and the biggest files; yellow at 70%, red at 90%; a daily check emails the owner at 80%. Admins and members can't see it (enforced by the database). Help section 11. Database script 2026-11-29-owner-storage.sql (rollback included) and new server function `storage-alert`. |
+| 29 Nov 2026 | | **Documents in the Library** (Sunil asked to attach a PDF family story). "+ Upload a document": a PDF, a Word file or photos of pages (made into one PDF), up to 25 MB, with title, topic (new topic "Family stories"), words and people. Waits for the admin's approval like a link (+3 blessings). Members only, private storage. The card shows the first page; the document opens on the site page by page, with Download. Also on tagged people's cards. Help section 10. Database script 2026-11-29-library-documents.sql (rollback included). |
 | 26 Nov 2026 | | Book maker, from the family product: long stories carry on onto continued pages; mixed photo frames and slight tilts; tilt, move, resize or change the frame of any photo. |
 | 26 Nov 2026 | | **Pictures on Library link cards** (from the family product; Sunil asked for a picture or headline on every card). Pasting a link fills in the website's own preview picture and title (new link-preview function). Older links get their picture when the admin opens the Library. Links whose website offers none (X, Facebook, PDFs) show the headline in large print with the site's name and small logo. Help section 10. No database change. |
 | 25 Nov 2026 | | Open questions (section 11) answered by Sunil and closed. No change to the site. |
