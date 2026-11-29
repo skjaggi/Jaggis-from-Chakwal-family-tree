@@ -391,7 +391,7 @@ export function openLibraryForm({ link = null, prefill = {}, onDone = () => {} }
   const chips = h('div.lib-chips');
   const drawChips = () => clear(chips, people.length ? people.map((id) => h('span.lib-chip',
     shortName(store.fam.byId.get(id)),
-    h('button', { type: 'button', 'aria-label': `Remove ${shortName(store.fam.byId.get(id))}`, onclick: () => { people = people.filter((x) => x !== id); drawChips(); } }, '✕')))
+    h('button', { type: 'button', 'aria-label': `Remove ${shortName(store.fam.byId.get(id))}`, onclick: (e) => { e.preventDefault(); people = people.filter((x) => x !== id); drawChips(); } }, '✕')))
     : h('span.muted.small', 'Nobody tagged yet (optional).'));
   drawChips();
   const picker = personPicker((p) => {
