@@ -13,6 +13,8 @@ if [ ! -f .vendor/d3.esm.js ]; then
   npx esbuild --bundle --format=esm sb.js --outfile=supabase.esm.js --log-level=warning
   cd ..
 fi
+# pdf.js for Library documents (the site loads it from a CDN).
+[ -d .vendor/node_modules/pdfjs-dist ] || (cd .vendor && npm i --silent pdfjs-dist@4.10.38 >/dev/null)
 (cd ../../site && python3 -m http.server 8765 >/dev/null 2>&1) & SERVER=$!
 trap 'kill $SERVER' EXIT
 sleep 1
@@ -22,6 +24,7 @@ node signedin.cjs
 node owner.cjs
 node claimgate.cjs
 node library-shots.cjs
+node library-docs.cjs
 node completeness.cjs
 node visitor.cjs
 node viewas.cjs

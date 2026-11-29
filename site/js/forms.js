@@ -305,7 +305,10 @@ export function personPicker(onPick, { placeholder = 'Search for a person', excl
   const wrap = h('div.picker', input, list);
   input.addEventListener('input', () => {
     const res = searchPeople(store.fam, input.value, 8).filter((p) => !exclude.includes(p.id));
-    list.replaceChildren(...res.map((p) => h('li', h('button', { type: 'button', onclick: () => {
+    list.replaceChildren(...res.map((p) => h('li', h('button', { type: 'button', onclick: (e) => {
+      // The picker often sits inside a <label>: once this button is gone, some
+      // browsers pass the click on to the label's first button (e.g. a tag's ✕).
+      e.preventDefault();
       input.value = fullName(p);
       list.replaceChildren();
       onPick(p);
