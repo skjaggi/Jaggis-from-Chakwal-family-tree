@@ -26,8 +26,8 @@ export function navItems({ base = '', active = null, root = null, count = 0, onS
     mine: () => (signed ? tab('mine', `${base}#/mine`, 'My changes') : null),
     blessings: () => (signed && !store.preview ? tab('blessings', `${base}#/blessings`, 'My blessings') : null),
     invite: () => (signed ? tab('invite', `${base}#/invite`, 'Invite a relative') : null),
-    // The site owner only (not other admins): how full the free plan is.
-    storage: () => (store.isOwner ? tab('storage', `${base}#/storage`, 'Storage', { title: 'How full the site is (only you can see this)' }) : null),
+    // The site owner only (not other admins): the Owner dashboard on app.sjaggi.com.
+    storage: () => (store.isOwner ? h('a', { href: 'https://app.sjaggi.com/owner.html', target: '_blank', rel: 'noopener', 'data-nav': 'storage', title: 'Storage limits for both sites (only you can see this)' }, '🔒 Owner dashboard') : null),
     members: () => (store.isAdmin ? tab('members', `${base}#/members`, 'Members') : null),
     book: () => (store.isAdmin ? tab('book', `${base}#/book`, 'Book maker', { title: 'Make a printed family book from the tree' }) : null),
     ai: () => (store.isAdmin && !store.preview ? tab('ai', `${base}#/ai`, 'Ask AI', { title: 'Ask questions about the family, and search the web about ancestors (pilot)' }) : null),

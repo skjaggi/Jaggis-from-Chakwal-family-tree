@@ -641,22 +641,3 @@ export async function sendWeeklySummary() {
   }
   return `Summary sent to ${(data?.to || []).join(', ')}.`;
 }
-
-// Site owner only: how full the free plan is (the database refuses everyone else).
-export async function storageReport() {
-  const { data, error } = await store.sb.rpc('owner_storage_report');
-  if (error) throw new Error(error.message);
-  return data;
-}
-
-// Site owner only: email the storage numbers now (the same email the daily
-// check sends when a site passes 80%).
-export async function emailStorageNow() {
-  const { data, error } = await store.sb.functions.invoke('storage-alert', { body: {} });
-  if (error) {
-    let msg = error.message;
-    try { msg = (await error.context.json()).error || msg; } catch { /* keep the generic message */ }
-    throw new Error(msg === 'not_configured' ? 'The email sender is not set up yet: save GMAIL_APP_PASSWORD in Supabase → Edge Functions → Secrets.' : msg);
-  }
-  return `Sent to ${(data?.to || []).join(', ')}.`;
-}
