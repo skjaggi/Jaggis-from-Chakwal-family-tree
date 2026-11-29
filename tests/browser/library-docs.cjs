@@ -59,10 +59,9 @@ async function samplePdf(b) {
     ok(/\d+ pages/.test(await pg.textContent('dialog .doc-chosen')), 'pages counted');
     ok(await pg.inputValue('dialog select[name=topic]') === 'Family stories', 'topic starts at Family stories');
     await pg.fill('dialog textarea[name=note]', 'The family story from Chakwal to Haryana, written for the grandchildren.');
-    await pg.fill('dialog .lib-form input[placeholder^="Type a name"]', 'Kesar Mal');
-    await pg.waitForTimeout(300);
-    await pg.locator('dialog .pick-list button').first().click();
-    await pg.waitForTimeout(200);
+    await pg.locator('dialog .lib-form input[placeholder^="Type a name"]').pressSequentially('Kesar Mal', { delay: 30 });
+    await pg.locator('dialog .pick-list button:has-text("Kesar Mal")').first().click();
+    await pg.waitForSelector('dialog .lib-chip');
     await pg.screenshot({ path: OUT + 'docs-upload-filled.png' });
     await pg.click('dialog button[type=submit]'); await pg.waitForSelector('dialog', { state: 'detached' });
     const row = await pg.evaluate(() => window.__db.library_links.find((l) => l.kind === 'document'));
