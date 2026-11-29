@@ -20,6 +20,7 @@ import { downloadGedcom } from './gedcom.js';
 import { countView } from './count.js';
 import { renderLibrary } from './library.js';
 import { renderFaces } from './faces.js';
+import { renderStorage } from './storage.js';
 import { openViewAsPicker, renderViewAsBanner, exitViewAs, resumeViewAs } from './view-as.js';
 
 const $ = (id) => document.getElementById(id);
@@ -32,7 +33,7 @@ function parseHash() {
   if (/^(access_token|error|type)=/.test(raw)) raw = ''; // sign-in redirect, handled by Supabase
   const [path, query = ''] = raw.split('?');
   const [view, root] = path.split('/');
-  state.view = ['tree', 'outline', 'review', 'mine', 'members', 'invite', 'dashboard', 'export', 'blessings', 'library', 'book', 'ai', 'faces'].includes(view) ? view : 'tree';
+  state.view = ['tree', 'outline', 'review', 'mine', 'members', 'invite', 'dashboard', 'export', 'blessings', 'library', 'book', 'ai', 'faces', 'storage'].includes(view) ? view : 'tree';
   state.root = root && store.fam.byId.has(root) ? root : store.fam.defaultRootId;
   const params = new URLSearchParams(query);
   state.query = params;
@@ -146,6 +147,7 @@ async function route() {
     if (state.view === 'book') return renderBook(page, state.query);
     if (state.view === 'ai') return renderAi(page, state.query);
     if (state.view === 'faces') return renderFaces(page);
+    if (state.view === 'storage') return renderStorage(page);
     return;
   }
 

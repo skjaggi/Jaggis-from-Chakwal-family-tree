@@ -43,6 +43,7 @@ Related project: a printed **coffee table book**, *Jaggis of Chakwal* (about 50 
 | Member | A relative who was invited and signed in | Everything a visitor can, plus Branch-only details for their branch; the Library and Family Album; claim their own box; suggest additions and edits; add photos; suggest Library links; invite relatives; add open questions; earn Blessings. |
 | Branch admin | Any member who has claimed their own box ("This is me") | Changes to their own family go live straight away (see 5.2); approve or decline other members' suggestions for their part of the tree under **Review**. |
 | Admin | Sunil (and others given the Admin role, such as Suraj) | Everything: edit anything directly, approve or decline all changes, Undo, remove people and links, manage members, send emails, give or take back blessings, see visit reports. |
+| Site owner | Sunil only (one step above Admin) | Everything an admin can, plus the **Storage** page (8.17). Kept in its own table (`site_owners`), not in a member's role, so no admin can give it to themselves. |
 
 An admin can change any member's role on the Members page.
 
@@ -321,6 +322,15 @@ Sunil (29 Nov 2026): family members can attach a document to the Library, such a
 - **Person card:** documents tagged with someone are listed under "In the Library" (📄) and open in the same window.
 - **Database:** `library_links` gains `file_path` (`<id>/document.pdf|docx|doc`), `cover_path` (`<id>/cover.jpg`), `file_name`, `file_type`, `file_size`, `page_count`; kind `document` in the `library_links_kind_ok` rule (family only, fixed file names in the item's own folder). Bucket `library-docs` (private, 25 MB, PDF / Word / JPEG) with rules: the sender or admin stores only that item's file and picture; family members read approved ones, the sender reads theirs while waiting, the admin reads all; removed with the item. Script `supabase/updates/2026-11-29-library-documents.sql` (takes a safety copy of the Library table first), rollback `2026-11-29-library-documents.rollback.sql`.
 - **Tests:** database rules in `supabase/tests/policy-tests.sql`; screens in `tests/browser/library-docs.cjs` (a made-up PDF; `DOC_PDF=file` uses a real one for previews).
+### 8.17 Storage page (site owner only)
+
+Sunil (29 Nov 2026): a dashboard of the storage limits, visible only to him, even though others are admins. Built here first; the family product's card is added later.
+
+- **Who sees it:** only the site owner (table `site_owners`, row security on and no policies, so the website can neither read nor change it; function `is_site_owner()`). The owner gets **Storage** under My account (phone: ☰ Menu › Me). Everyone else, admins included, gets no menu item, and typing `#/storage` shows "This page is only for the owner of the site." The numbers come from `owner_storage_report()`, which refuses everyone but the owner; the inner `_storage_report()` can only be called by the server. Hidden while using "View as a member".
+- **What it shows:** one card per site. For this site: **Photos and files** (all storage buckets, against the free plan's 1 GB) with the number of files; **Database** size (against 500 MB); **Downloads this month** (the free plan's 5 GB): Supabase does not put this number in the database, so the card links to Supabase's Usage page. Below: space by kind of file (one line per bucket, including Library documents when that bucket exists) and the 10 biggest files. A dashed card says the family product (app.sjaggi.com) will be added later.
+- **Warnings:** a meter is green with "✓ Plenty of room" below 70%, yellow with "⚠️ Getting full" from 70%, red with "⛔ Nearly full" from 90% (words and icon as well as colour). A daily check at 7:00 Arizona time (pg_cron job `storage-alert`, calling the server function `storage-alert` with a key from `app_secrets`) emails the owner the first time in a month that files or the database pass 80%; table `storage_alerts` remembers what was sent. **Email me these numbers now** on the page sends the same email at once, to check it works.
+- **Database:** script `supabase/updates/2026-11-29-owner-storage.sql` (makes Sunil's account the owner; stops without changing anything if his account is not found), rollback `2026-11-29-owner-storage.rollback.sql`. Adds only; nothing existing changes, so no backup is needed. Needs Sunil to run it, and to deploy the `storage-alert` function, on the family database.
+- **Tests:** `supabase/tests/site-owner-tests.sql` (owner reads the numbers; admins, members and visitors can't; nobody can make themselves owner); `tests/browser/storage.cjs` (menu item and page for the owner only; yellow and red meters).
 
 ## 9. Hosting and technical requirements
 
@@ -328,7 +338,7 @@ Sunil (29 Nov 2026): family members can attach a document to the Library, such a
 |---|---|---|
 | Website | GitHub Pages from the public repository `skjaggi/Jaggis-from-Chakwal-family-tree`, deployed by GitHub Actions; plain HTML, CSS and JavaScript, no build step | Free |
 | Address | familytree.sjaggi.com (sjaggi.com forwards there). The sjaggi.com email (Turbify) must not be disturbed: never change MX records. | Domain already owned |
-| Sign-in, database, photos, emails | Supabase free tier: Postgres with row level security, storage buckets, edge functions (`send-invite`, `send-reminder`, `remove-member`, `visitor-stats`, `weekly-summary`, `ask-tree`, `research-person`) | Free |
+| Sign-in, database, photos, emails | Supabase free tier: Postgres with row level security, storage buckets, edge functions (`send-invite`, `send-reminder`, `remove-member`, `visitor-stats`, `weekly-summary`, `ask-tree`, `research-person`, `link-preview`, `storage-alert`) | Free |
 | AI helper (pilot) | Claude API (Anthropic), pay as you go, key in the Supabase secret `ANTHROPIC_API_KEY`; daily spending limit set on the Ask AI page | About 1–4¢ a question, 20–50¢ a web search |
 | Email sender | A separate family Gmail account through Gmail SMTP and an app password. Sending from an @sjaggi.com address is a later option. | Free |
 | Visitor count | GoatCounter (`jaggis-chakwal`) | Free |
@@ -391,6 +401,7 @@ Newest first. Each feature pull request adds a line.
 
 | Date | Pull request | Change |
 |---|---|---|
+| 29 Nov 2026 | | **Storage page for the site owner** (Sunil asked for a storage-limits dashboard only he can see). New Site owner role above Admin; **My account › Storage** shows files against 1 GB, database against 500 MB, a link for monthly downloads, space by kind of file and the biggest files; yellow at 70%, red at 90%; a daily check emails the owner at 80%. Admins and members can't see it (enforced by the database). Help section 11. Database script 2026-11-29-owner-storage.sql (rollback included) and new server function `storage-alert`. |
 | 29 Nov 2026 | | **Documents in the Library** (Sunil asked to attach a PDF family story). "+ Upload a document": a PDF, a Word file or photos of pages (made into one PDF), up to 25 MB, with title, topic (new topic "Family stories"), words and people. Waits for the admin's approval like a link (+3 blessings). Members only, private storage. The card shows the first page; the document opens on the site page by page, with Download. Also on tagged people's cards. Help section 10. Database script 2026-11-29-library-documents.sql (rollback included). |
 | 26 Nov 2026 | | Book maker, from the family product: long stories carry on onto continued pages; mixed photo frames and slight tilts; tilt, move, resize or change the frame of any photo. |
 | 26 Nov 2026 | | **Pictures on Library link cards** (from the family product; Sunil asked for a picture or headline on every card). Pasting a link fills in the website's own preview picture and title (new link-preview function). Older links get their picture when the admin opens the Library. Links whose website offers none (X, Facebook, PDFs) show the headline in large print with the site's name and small logo. Help section 10. No database change. |
