@@ -57,7 +57,12 @@ export function buildFamily({ people, details, parentChild, unions }) {
     fam.parentLinks(id).length === 0 && fam.spouses(id).some((s) => fam.parentLinks(s.person.id).length > 0);
   fam.isMarriedIn = marriedIn;
 
-  // The parent each child is drawn under in the tree.
+  // The parent each child is drawn under in the tree. When both parents are
+  // otherwise equal (for example both newly added at the top), the family line
+  // goes through the parent who shares the child's last name at birth, then
+  // the father; the other parent shows as married in beside them, whichever
+  // was added first (30 Nov 2026, Sunil).
+  const sameName = (a, b) => !!a?.surname && !!b?.surname && a.surname.trim().toLowerCase() === b.surname.trim().toLowerCase();
   const primary = new Map();
   for (const p of people) {
     const links = fam.parentLinks(p.id);
@@ -65,7 +70,9 @@ export function buildFamily({ people, details, parentChild, unions }) {
     const score = (l) =>
       (l.confidence === 'confirmed' ? 4 : 0) +
       (marriedIn(l.parent_id) ? 0 : 2) +
-      (l.kind === 'biological' ? 1 : 0);
+      (l.kind === 'biological' ? 1 : 0) +
+      (sameName(byId.get(l.parent_id), p) ? 0.5 : 0) +
+      (byId.get(l.parent_id)?.gender === 'male' ? 0.25 : 0);
     const best = [...links].sort((a, b) => score(b) - score(a))[0];
     primary.set(p.id, best);
   }
@@ -80,7 +87,11 @@ export function buildFamily({ people, details, parentChild, unions }) {
     return fam.treeChildren(id).reduce((n, c) => n + 1 + countDesc(c.id, seen), 0);
   };
   const tops = people.filter((p) => !primary.has(p.id) && !marriedIn(p.id));
-  fam.defaultRootId = tops.map((p) => [p.id, countDesc(p.id)]).sort((a, b) => b[1] - a[1])[0]?.[0] || people[0]?.id;
+  // Ties (a couple at the top share their descendants): the partner the
+  // children are drawn under comes first.
+  const drawnUnder = (id) => people.filter((c) => primary.get(c.id)?.parent_id === id).length;
+  fam.defaultRootId = tops.map((p) => [p.id, countDesc(p.id), drawnUnder(p.id)])
+    .sort((a, b) => b[1] - a[1] || b[2] - a[2])[0]?.[0] || people[0]?.id;
 
   // The chain of ancestors (through the drawn parent) from the top down to id.
   fam.lineage = (id) => {

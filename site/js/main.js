@@ -272,6 +272,13 @@ function startPicker(fam) {
     if (!kids.length) return;
     const p = fam.byId.get(id);
     people.push({ p, gen: p.generation ?? depth + 1 });
+    // Their husband or wife who married in is listed too (Sunil, 30 Nov 2026):
+    // picking them starts the tree from the couple, both at the top.
+    for (const { person: sp } of fam.spouses(id)) {
+      if (sp && !seen.has(sp.id) && !people.some((x) => x.p.id === sp.id) && !fam.primaryParentLink(sp.id)) {
+        people.push({ p: sp, gen: p.generation ?? depth + 1, partner: p });
+      }
+    }
     for (const c of kids) walk(c.id, depth + 1);
   };
   walk(fam.defaultRootId, 0);
@@ -294,7 +301,9 @@ function startPicker(fam) {
   }, gens.map((g) => {
     const list = people.filter((x) => x.gen === g).sort((a, b) => shortName(a.p).localeCompare(shortName(b.p)));
     return h('optgroup', { label: `Generation ${g}` },
-      list.map((x) => h('option', { value: x.p.id, selected: x.p.id === state.root }, label(x, list))));
+      list.map((x) => x.partner
+        ? h('option', { value: x.partner.id }, `${shortName(x.p)} (with ${x.partner.given_name || shortName(x.partner)})`)
+        : h('option', { value: x.p.id, selected: x.p.id === state.root }, label(x, list))));
   }));
 }
 
@@ -537,9 +546,20 @@ async function start() {
   const bar = document.querySelector('.topbar');
   if (bar && 'ResizeObserver' in window) new ResizeObserver(() => document.documentElement.style.setProperty('--panel-top', `${bar.getBoundingClientRect().bottom}px`)).observe(bar);
   window.addEventListener('hashchange', route);
+  // When someone is added above the person at the top, the tree follows the
+  // new top instead of staying on the old one, unless the member picked a
+  // different start themselves.
+  let lastTop = store.fam.defaultRootId;
   store.onChange(async () => {
     await renderHeader();
     needsRedraw = true; // redraw with new data, keeping what is open
+    const was = lastTop;
+    lastTop = store.fam.defaultRootId;
+    if (was && lastTop && was !== lastTop && ['tree', 'outline'].includes(state.view)
+        && location.hash.startsWith(`#/${state.view}/${was}`)
+        && (store.fam.lineage(was).includes(lastTop) || store.fam.spouses(lastTop).some((x) => x.person?.id === was))) {
+      history.replaceState(null, '', `#/${state.view}/${lastTop}${state.selected ? `?p=${state.selected}` : ''}`);
+    }
     route();
   });
   parseHash();

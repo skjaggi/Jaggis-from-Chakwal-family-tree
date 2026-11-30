@@ -31,6 +31,8 @@ async function open(b, opts, init) {
     if (!values.length) fail(`${size}: no Start tree from drop-down`);
     if (values.some((v) => !parents.has(v))) fail(`${size}: drop-down lists someone with no children`);
     if (!values.includes(tapashi.id) || !values.includes(harbans.id)) fail(`${size}: Tapashi Ram / Harbans Lal missing from the drop-down`);
+    const withs = await pg.$$eval('#start-from option', (os) => os.filter((o) => / \(with /.test(o.textContent)).length);
+    if (!withs) fail(`${size}: married-in husbands and wives are not listed`);
     if ((await pg.textContent('.start-gen')) !== 'Gen 1') fail(`${size}: whole tree badge should say Gen 1`);
     if (OUT) await pg.screenshot({ path: `${OUT}${size}-1-whole-tree.png` });
     await pg.selectOption('#start-from', tapashi.id); await pg.waitForTimeout(700);
