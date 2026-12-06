@@ -172,7 +172,7 @@ function apply(member, profiles, invites) {
 }
 
 export async function enterViewAs(member, { profiles, invites } = {}) {
-  if (!store.isRealAdmin) return;
+  if (!store.isRealSenior) return;
   profiles ||= await listProfiles();
   invites ||= await listInvites().catch(() => []);
   if (!store.viewAs) {
@@ -197,7 +197,7 @@ export function exitViewAs() {
 export async function resumeViewAs() {
   let id = null;
   try { id = sessionStorage.getItem(KEY); } catch { /* ignore */ }
-  if (!id || !store.isRealAdmin || store.viewAs) return false;
+  if (!id || !store.isRealSenior || store.viewAs) return false;
   const profiles = await listProfiles().catch(() => []);
   const member = profiles.find((u) => u.id === id);
   if (!member) {
@@ -220,7 +220,7 @@ export function describeMember(u, fam, invite) {
 // ---------------------------------------------------------------- picker
 
 export async function openViewAsPicker(onPicked) {
-  if (!store.isRealAdmin) return;
+  if (!store.isRealSenior) return;
   const list = h('ul.viewas-list', h('li.muted', 'Loading members…'));
   const search = h('input', { type: 'search', placeholder: 'Type a name or email', autocomplete: 'off', 'aria-label': 'Find a member' });
   const m = modal('View the site as…', h('div.viewas-pick',

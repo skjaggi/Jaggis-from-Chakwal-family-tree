@@ -3,7 +3,7 @@
 import {
   store, listRequests, approveChange, rejectChange, withdrawRequest, pendingPhotoUrl,
   listInvites, addInvite, removeMember, restoreMember, listRemoved, sendInviteEmail, listProfiles, updateProfile, personLabel,
-  memberName, undoChange, revokeClaim,
+  memberName, undoChange, revokeClaim, listSeniorIds, setSeniorAdmin,
 } from './data.js';
 import { config } from './config.js';
 import { fullName } from './model.js';
@@ -187,8 +187,9 @@ export async function renderAdmin(container) {
   let invites;
   let profiles;
   let removed;
+  let seniors;
   try {
-    [invites, profiles, removed] = await Promise.all([listInvites(), listProfiles(), listRemoved().catch(() => [])]);
+    [invites, profiles, removed, seniors] = await Promise.all([listInvites(), listProfiles(), listRemoved().catch(() => []), listSeniorIds().catch(() => null)]);
     const gone = new Set(removed.map((r) => r.email));
     profiles = profiles.filter((u) => !gone.has(u.email));
   } catch (e) {
@@ -207,7 +208,10 @@ export async function renderAdmin(container) {
       chosenLabel.textContent = `Linked to ${fullName(p)}`;
     }), 'Linking decides which branch details and photos they can see.'),
     chosenLabel,
-    field('Role', select('role', [['member', 'Member: suggests changes'], ['admin', 'Admin: approves changes']], 'member')),
+    // Only Senior Admins can invite someone as an admin.
+    store.isSenior
+      ? field('Role', select('role', [['member', 'Member: suggests changes'], ['admin', 'Admin: changes the whole tree and approves changes']], 'member'))
+      : h('input', { type: 'hidden', name: 'role', value: 'member' }),
     h('div.form-actions', h('button.btn.primary', { type: 'submit' }, 'Add invite')));
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -237,17 +241,34 @@ export async function renderAdmin(container) {
         toast(err.message, 'error');
       }
     }, { placeholder: 'Change who they are' });
-    const roleSel = select('role', [['member', 'Member'], ['admin', 'Admin']], u.role);
-    roleSel.disabled = u.id === store.session.user.id;
+    // Roles: only Senior Admins make or remove admins; only the site owner
+    // makes or removes Senior Admins. The database checks this too.
+    const isSeniorRow = u.role === 'admin' && !!seniors?.has(u.id);
+    const current = isSeniorRow ? 'senior' : u.role;
+    const roles = [['member', 'Member'], ['admin', 'Admin']];
+    if (isSeniorRow || (seniors && store.isOwner)) roles.push(['senior', 'Senior Admin']);
+    const roleSel = select('role', roles, current);
+    roleSel.setAttribute('aria-label', `Role of ${u.display_name || u.email}`);
+    roleSel.disabled = u.id === store.session.user.id || !store.isSenior || (isSeniorRow && !store.isOwner);
+    roleSel.title = !store.isSenior ? 'Only a Senior Admin can change roles'
+      : isSeniorRow && !store.isOwner ? 'Only the site owner can change a Senior Admin' : '';
     roleSel.addEventListener('change', async () => {
+      const want = roleSel.value;
       try {
-        await updateProfile(u.id, { role: roleSel.value });
+        if (want === 'senior') await setSeniorAdmin(u.id, true);
+        else {
+          if (isSeniorRow) await setSeniorAdmin(u.id, false);
+          if (want !== u.role) await updateProfile(u.id, { role: want });
+        }
         toast('Role updated.', 'ok');
+        renderAdmin(container);
       } catch (err) {
         toast(err.message, 'error');
+        roleSel.value = current;
       }
     });
-    return h('li.member', h('div', h('strong', u.display_name || u.email), h('div.muted.small', u.email), u.claimed_person_id ? h('div.small', h('span.tag.ok', 'Branch admin'), ` of ${personLabel(u.claimed_person_id)}`) : null), h('div', 'In tree: ', label), picker, roleSel);
+    const roleTag = isSeniorRow ? h('span.tag.ok', 'Senior Admin') : u.role === 'admin' ? h('span.tag', 'Admin') : null;
+    return h('li.member', h('div', h('strong', u.display_name || u.email), roleTag ? ' ' : null, roleTag, h('div.muted.small', u.email), u.claimed_person_id ? h('div.small', h('span.tag.ok', 'Branch admin'), ` of ${personLabel(u.claimed_person_id)}`) : null), h('div', 'In tree: ', label), picker, roleSel);
   };
 
   // Branch admins: who has claimed which box, how many people that covers,
@@ -318,7 +339,11 @@ export async function renderAdmin(container) {
           } catch (e) { toast(e.message, 'error'); }
           renderAdmin(container);
         } }, 'Restore'))))) : null,
-    h('section', h('h2', `Members who have signed in (${profiles.length})`), h('ul.members', profiles.map(memberRow))),
+    h('section', h('h2', `Members who have signed in (${profiles.length})`),
+      h('p.muted', store.isSenior
+        ? `Admins change the whole tree straight away, remove people, approve everything on Review and manage members. Senior Admins can also make or remove admins and use the Book maker, Ask AI and View as a member.${store.isOwner ? ' Only you, as the site owner, can make someone a Senior Admin.' : ''}`
+        : 'Only a Senior Admin can make someone an admin or take it away.'),
+      h('ul.members', profiles.map(memberRow))),
     h('section', h('h2', 'Export'),
       h('p.muted', 'Download the whole tree as a PDF family book, or as a GEDCOM file for genealogy programs.'),
       h('a.btn', { href: '#/export' }, 'Open Export')));

@@ -432,7 +432,7 @@ async function renderHeader() {
     onViewAs: pickViewAs,
   }));
   markActive([...nav.children], state.view);
-  $('who').textContent = store.viewAs ? `Viewing as ${store.profile?.display_name || store.profile?.email}` : signed ? `Signed in as ${store.profile?.display_name || store.session.user.email}${store.isAdmin ? ' (admin)' : store.claimedId ? ' (branch admin)' : ''}` : '';
+  $('who').textContent = store.viewAs ? `Viewing as ${store.profile?.display_name || store.profile?.email}` : signed ? `Signed in as ${store.profile?.display_name || store.session.user.email}${store.isSenior ? ' (Senior Admin)' : store.isAdmin ? ' (admin)' : store.claimedId ? ' (branch admin)' : ''}` : '';
   // Once they've claimed their box: their photo, blessings and badges instead.
   if (signed) await renderCorner($('who')).catch(() => false);
   fitHeader();
@@ -574,7 +574,7 @@ async function start() {
   // "View as" on the Help and Ancestors pages lands here with ?viewas=1.
   if (/[?&]viewas=1\b/.test(location.hash)) {
     history.replaceState(null, '', location.hash.replace(/[?&]viewas=1\b/, ''));
-    if (store.isRealAdmin) pickViewAs();
+    if (store.isRealSenior) pickViewAs();
   }
   // Invitees whose invitation names their box land on it, ready to claim it.
   if (!store.viewAs) welcomeToLinkedBox((id) => go({ view: 'tree', root: store.fam.primaryParentLink(id)?.parent_id || id, selected: id }));

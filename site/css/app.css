@@ -395,7 +395,7 @@ li > .outline-row { margin-left: 18px; width: calc(100% - 18px); }
 .history, .members { list-style: none; margin: 0; padding: 0; }
 .history li { padding: 8px 0; border-bottom: 1px solid var(--line); }
 .history .btn { margin-left: 8px; }
-.member { display: grid; grid-template-columns: 1.2fr 1.2fr 1.4fr 0.8fr; gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.member { display: grid; grid-template-columns: 1.2fr 1.1fr 1.3fr minmax(150px, 0.9fr); gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
 @media (max-width: 700px) { .member { grid-template-columns: 1fr; } }
 .empty { padding: 18px; text-align: center; background: var(--surface); border-radius: var(--radius); }
 .invite-form { background: var(--surface); padding: 14px; border-radius: var(--radius); border: 1px solid var(--line); }

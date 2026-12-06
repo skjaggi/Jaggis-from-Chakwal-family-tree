@@ -21,6 +21,8 @@ do $$ begin
   end;
 end $$;
 select pg_temp.expect((select role from public.profiles where email = 'admin@example.com') = 'admin', 'admin profile created from invite');
+-- The test admin is also a Senior Admin (Book maker and Ask AI are for Senior Admins).
+insert into public.senior_admins (user_id) values ('00000000-0000-0000-0000-00000000000a');
 -- Login created by an invitation email: not "signed in" until they sign in
 insert into public.invites (email, role) values ('emailed@example.com', 'member');
 insert into auth.users (id, email, invited_at) values ('00000000-0000-0000-0000-0000000000e1', 'emailed@example.com', now());

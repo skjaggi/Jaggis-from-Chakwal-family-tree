@@ -1632,8 +1632,8 @@ function templateCards(name, value) {
 export async function renderBook(container, query) {
   const shared = query?.get('view');
   if (shared) return openShared(container, shared);
-  if (!store.isAdmin) {
-    clear(container, h('h1', 'Family book maker'), h('p', 'The book maker is being tested by the admins. It will open to everyone later.'));
+  if (!store.isSenior) {
+    clear(container, h('h1', 'Family book maker'), h('p', 'The book maker is for the Senior Admins while it is being tested. Anyone can open a book that has been shared with them by its link.'));
     return;
   }
   loadFonts();

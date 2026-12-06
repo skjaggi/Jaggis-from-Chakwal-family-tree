@@ -46,7 +46,7 @@ async function render() {
     },
   }));
   const who = $('who');
-  who.textContent = signed ? `Signed in as ${store.profile?.display_name || store.session.user.email}${store.isAdmin ? ' (admin)' : store.claimedId ? ' (branch admin)' : ''}` : '';
+  who.textContent = signed ? `Signed in as ${store.profile?.display_name || store.session.user.email}${store.isSenior ? ' (Senior Admin)' : store.isAdmin ? ' (admin)' : store.claimedId ? ' (branch admin)' : ''}` : '';
   if (signed) await renderCorner(who, base).catch(() => false);
   fitHeader();
 }

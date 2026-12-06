@@ -126,8 +126,8 @@ export function renderAnswer(text, ids = {}) {
 // ---------------------------------------------------------------- the page
 
 export async function renderAi(page, query) {
-  if (!store.isAdmin) {
-    clear(page, h('h1', 'AI helper'), h('p', 'The AI helper is being tested by the admins. It will open to family members later.'));
+  if (!store.isSenior) {
+    clear(page, h('h1', 'AI helper'), h('p', 'The AI helper is for the Senior Admins while it is being tested.'));
     return;
   }
   const personFilter = query?.get('person');
@@ -447,7 +447,7 @@ export function findingCard(row, { onChange } = {}) {
 
 // On a person's card (admins): a button to search, and earlier findings.
 export function personAi(p) {
-  if (!store.isAdmin || store.preview || store.viewAs) return null;
+  if (!store.isSenior || store.preview) return null;
   const box = h('section.ai-card-box',
     h('h3', 'AI research ', h('span.tag.warn', 'Pilot')),
     p.is_living === false

@@ -206,6 +206,14 @@ export function createClient() {
       if (name === 'shared_book') { const r = db.book_shares.find((x) => x.token === args.t); return { data: r ? [{ title: r.title, snapshot: r.snapshot, updated_at: r.updated_at }] : [], error: null }; }
       // The site owner's Storage page (window.__FAKE_SITE_OWNER__).
       if (name === 'is_site_owner') return { data: !!window.__FAKE_SITE_OWNER__, error: null };
+      // Senior Admins (6 Dec 2026): admins are Senior Admins unless window.__FAKE_SENIOR__ === false.
+      if (name === 'is_senior_admin') return { data: window.__FAKE_SENIOR__ !== false, error: null };
+      if (name === 'senior_admin_ids') return { data: db.profiles.filter((x) => x.role === 'admin' && (x.id !== uid || window.__FAKE_SENIOR__ !== false) && (x.senior ?? x.id === uid)).map((x) => x.id), error: null };
+      if (name === 'set_senior_admin') {
+        if (!window.__FAKE_SITE_OWNER__) return { data: null, error: { message: 'Only the site owner can make or remove Senior Admins' } };
+        const x = db.profiles.find((y) => y.id === args.u); x.senior = args.make; if (args.make) x.role = 'admin';
+        return { data: null, error: null };
+      }
       if (name === 'member_name') return { data: 'Cousin Neha', error: null };
       if (name === 'undo_change_request') { const r = db.change_requests.find(x => x.id === args.request_id); r.status = 'undone'; return { data: null, error: null }; }
       if (name === 'person_history') {
