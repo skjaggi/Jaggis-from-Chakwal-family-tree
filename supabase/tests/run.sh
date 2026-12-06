@@ -12,4 +12,5 @@ $P -f ../seed.sql
 $P -o /dev/null -f policy-tests.sql 2>&1 | sed -n "s/.*NOTICE:  //p"
 $P -o /dev/null -f owner-tests.sql 2>&1 | sed -n "s/.*NOTICE:  //p"
 $P -o /dev/null -f site-owner-tests.sql 2>&1 | sed -n "s/.*NOTICE:  //p"
+$P -o /dev/null -f senior-admin-tests.sql 2>&1 | sed -n "s/.*NOTICE:  //p"
 echo "ALL DATABASE TESTS PASSED"

@@ -96,7 +96,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) process
   // Members don't get the AI helper during the pilot.
   ctx = await context(b, { role: 'member' }); pg = await ctx.newPage(); watch(pg);
   await pg.goto(SITE + '#/ai'); await pg.waitForSelector('#page h1');
-  ok((await pg.textContent('#page')).includes('being tested by the admins'), 'members see that the AI helper is admins only');
+  ok((await pg.textContent('#page')).includes('for the Senior Admins'), 'members see that the AI helper is Senior Admins only');
   ok(await pg.locator('[data-nav=ai]').count() === 0, 'members have no Ask AI menu item');
   await ctx.close();
 

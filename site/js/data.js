@@ -38,6 +38,17 @@ export const store = {
   get isRealAdmin() {
     return (this.viewAs ? this.real.profile : this.profile)?.role === 'admin';
   },
+  // Senior Admins (one step above Admin, 6 Dec 2026): only they make or
+  // remove admins and use the Book maker, Ask AI and "View as". The database
+  // decides (public.is_senior_admin); before that SQL is run every admin
+  // counts as a Senior Admin, as before.
+  seniorAdmin: false,
+  get isSenior() {
+    return this.seniorAdmin && !this.viewAs && this.isAdmin;
+  },
+  get isRealSenior() {
+    return this.seniorAdmin && this.isRealAdmin;
+  },
   // The box this account has claimed as "This is me" (approved), if any.
   get claimedId() {
     return this.profile?.claimed_person_id || null;
@@ -104,6 +115,7 @@ export async function refreshProfile() {
 async function loadProfile() {
   store.profile = null;
   store.siteOwner = false;
+  store.seniorAdmin = false;
   if (!store.session) return;
   const { data, error } = await store.sb.from('profiles').select('*').eq('id', store.session.user.id).maybeSingle();
   if (error) console.warn('profile', error);
@@ -114,6 +126,11 @@ async function loadProfile() {
       const { data: owner } = await store.sb.rpc('is_site_owner');
       store.siteOwner = owner === true;
     } catch { /* not the owner */ }
+    if (data.role === 'admin') {
+      const { data: senior, error: seniorErr } = await store.sb.rpc('is_senior_admin');
+      // No such function yet (SQL not run): every admin is senior, as before.
+      store.seniorAdmin = seniorErr ? /is_senior_admin|PGRST202|404/.test(`${seniorErr.code} ${seniorErr.message}`) : senior === true;
+    }
   }
   await loadManaged();
 }
@@ -468,6 +485,19 @@ export async function listProfiles() {
   const { data, error } = await store.sb.from('profiles').select('*').order('created_at');
   if (error) throw error;
   return data;
+}
+
+// Accounts that are Senior Admins, or null before the Senior Admin SQL is run.
+export async function listSeniorIds() {
+  const { data, error } = await store.sb.rpc('senior_admin_ids');
+  if (error) return null;
+  return new Set((data || []).map((r) => (typeof r === 'string' ? r : r.senior_admin_ids)));
+}
+
+// Site owner only: make someone a Senior Admin (also an admin) or take it away.
+export async function setSeniorAdmin(id, make) {
+  const { error } = await store.sb.rpc('set_senior_admin', { u: id, make });
+  if (error) throw error;
 }
 
 export async function updateProfile(id, fields) {

@@ -37,7 +37,7 @@ const proxy = process.env.BOOK_FONTS && process.env.HTTPS_PROXY ? { proxy: { ser
   {
     const { ctx, pg } = await open(b, { viewport: { width: 1280, height: 800 } }, () => { window.__FAKE_ROLE__ = 'member'; });
     if (await pg.$('[data-nav="book"]')) fail('member sees the Book menu');
-    if (!/being tested by the admins/.test(await pg.textContent('#page'))) fail('member can open the book maker');
+    if (!/for the Senior Admins/.test(await pg.textContent('#page'))) fail('member can open the book maker');
     await ctx.close();
   }
   const templates = (process.env.BOOK_TEMPLATES || 'heritage').split(',');

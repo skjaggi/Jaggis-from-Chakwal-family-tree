@@ -89,8 +89,12 @@ export async function adminCaller(req: Request): Promise<Caller | { status: numb
   const jwt = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   const { data: who } = await admin.auth.getUser(jwt);
   if (!who?.user) return { status: 401, error: 'Please sign in first.' };
-  const { data: me } = await admin.from('profiles').select('role').eq('id', who.user.id).maybeSingle();
-  if (me?.role !== 'admin') return { status: 403, error: 'The AI helper is only for admins while it is being tested.' };
+  // Senior Admins only (6 Dec 2026): admins who are also in senior_admins.
+  const [{ data: me }, { data: senior }] = await Promise.all([
+    admin.from('profiles').select('role').eq('id', who.user.id).maybeSingle(),
+    admin.from('senior_admins').select('user_id').eq('user_id', who.user.id).maybeSingle(),
+  ]);
+  if (me?.role !== 'admin' || !senior) return { status: 403, error: 'Ask AI is only for Senior Admins.' };
   return { userId: who.user.id, jwt, admin, db: userClient(jwt) };
 }
 

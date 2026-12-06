@@ -29,9 +29,9 @@ export function navItems({ base = '', active = null, root = null, count = 0, onS
     // The site owner only (not other admins): the Owner dashboard on app.sjaggi.com.
     storage: () => (store.isOwner ? h('a', { href: 'https://app.sjaggi.com/owner.html', target: '_blank', rel: 'noopener', 'data-nav': 'storage', title: 'Storage limits for both sites (only you can see this)' }, '🔒 Owner dashboard') : null),
     members: () => (store.isAdmin ? tab('members', `${base}#/members`, 'Members') : null),
-    book: () => (store.isAdmin ? tab('book', `${base}#/book`, 'Book maker', { title: 'Make a printed family book from the tree' }) : null),
-    ai: () => (store.isAdmin && !store.preview ? tab('ai', `${base}#/ai`, 'Ask AI', { title: 'Ask questions about the family, and search the web about ancestors (pilot)' }) : null),
-    viewas: () => (onViewAs && store.isRealAdmin ? h('button.linkish.viewas-btn', { type: 'button', title: 'See the site as a family member sees it (a preview: nothing is saved)', onclick: onViewAs }, '👁 View as a member') : null),
+    book: () => (store.isSenior ? tab('book', `${base}#/book`, 'Book maker', { title: 'Make a printed family book from the tree' }) : null),
+    ai: () => (store.isSenior && !store.preview ? tab('ai', `${base}#/ai`, 'Ask AI', { title: 'Ask questions about the family, and search the web about ancestors (pilot)' }) : null),
+    viewas: () => (onViewAs && store.isRealSenior ? h('button.linkish.viewas-btn', { type: 'button', title: 'See the site as a family member sees it (a preview: nothing is saved)', onclick: onViewAs }, '👁 View as a member') : null),
     theme: () => themeButton(),
     signout: () => h('button.linkish', { type: 'button', onclick: onSignOut }, 'Sign out'),
   };

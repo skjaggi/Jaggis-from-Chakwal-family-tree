@@ -28,6 +28,7 @@ node library-docs.cjs
 node completeness.cjs
 node visitor.cjs
 node viewas.cjs
+node senior-admin.cjs
 node my-line.cjs
 node start-from.cjs
 node book.cjs
