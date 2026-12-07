@@ -200,7 +200,7 @@ export async function renderAi(page, query) {
       h('section.dash-card.ai-ask', h('h2', 'Ask the family tree'), askPanel(refreshSpend)),
       h('section.dash-card.ai-research',
         h('h2', 'Find more about a person (web search)'),
-        h('p.muted.small', 'Claude searches newspapers, Partition and school records, books and obituaries, then writes a short summary with links and how sure it is. For someone who is living, a short note asks you first. Other living relatives are never sent out. Nothing is added to the tree until you choose to use it.'),
+        h('p.muted.small', 'Claude searches the web and reads the best pages in full (old newspapers, records, books and obituaries for those who have passed away; professional pages, news and public social media for those who are living), then writes a short summary with links and how sure it is. For someone who is living, a short note asks you first. Other living relatives are never sent out. Nothing is added to the tree until you choose to use it.'),
         picker,
         findingsBox),
       settingsBox));
