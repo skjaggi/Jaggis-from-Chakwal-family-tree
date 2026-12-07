@@ -191,7 +191,7 @@ export async function renderAi(page, query) {
     if (rows.some((r) => r.status === 'running')) setTimeout(() => { if (findingsBox.isConnected) drawFindings(); }, 5000);
   };
 
-  const picker = personPicker((p) => openResearch(p, { onDone: drawFindings }), { placeholder: 'Type the name of someone who has passed away' });
+  const picker = personPicker((p) => openResearch(p, { onDone: drawFindings }), { placeholder: 'Type the name of a family member' });
 
   clear(page,
     h('div.ai-page',
@@ -200,7 +200,7 @@ export async function renderAi(page, query) {
       h('section.dash-card.ai-ask', h('h2', 'Ask the family tree'), askPanel(refreshSpend)),
       h('section.dash-card.ai-research',
         h('h2', 'Find more about a person (web search)'),
-        h('p.muted.small', 'Claude searches newspapers, Partition and school records, books and obituaries, then writes a short summary with links and how sure it is. Only for family members who have passed away: details of living people are never sent out. Nothing is added to the tree until you choose to use it.'),
+        h('p.muted.small', 'Claude searches newspapers, Partition and school records, books and obituaries, then writes a short summary with links and how sure it is. For someone who is living, a short note asks you first. Other living relatives are never sent out. Nothing is added to the tree until you choose to use it.'),
         picker,
         findingsBox),
       settingsBox));
@@ -274,7 +274,8 @@ function askPanel(onSpent) {
 // ---------------------------------------------------------------- research
 
 // What will be sent for the search: the same rules as the edge function
-// (only people who have passed away; maiden name only when ticked).
+// (the person's own details; relatives only if they have passed away;
+// maiden name only when ticked).
 function searchProfile(p, includeMaiden) {
   const fam = store.fam;
   const d = fam.details.get(p.id);
@@ -292,17 +293,21 @@ function searchProfile(p, includeMaiden) {
   return [
     ['Name', [name, !married || includeMaiden ? p.other_names : null].filter(Boolean).join(' / ')],
     ['Born', [birthYear(d?.birth_date), d?.birth_place].filter(Boolean).join(', ') || 'not recorded'],
-    ['Died', [birthYear(d?.death_date), d?.death_place].filter(Boolean).join(', ') || 'not recorded'],
+    p.is_living === false ? ['Died', [birthYear(d?.death_date), d?.death_place].filter(Boolean).join(', ') || 'not recorded'] : ['Living?', 'Living, or not marked as passed away'],
     ['Work', d?.profession || 'not recorded'],
     ['Relatives who have passed away', rel.join('; ') || 'none recorded'],
   ];
 }
 
-export function openResearch(p, { onDone } = {}) {
-  if (p.is_living !== false) {
-    toast(`Web research is only for family members who have passed away. ${shortName(p)} is not marked as passed away.`, 'error');
-    return;
-  }
+// Someone living (or not marked as passed away): a quick note first
+// (Sunil, 7 Dec 2026), then the usual window that lists what will be sent.
+export async function openResearch(p, opts = {}) {
+  const living = p.is_living !== false;
+  if (living && !(await confirmDialog(`${shortName(p)} is living, or not marked as passed away. The search uses the details already in the tree about ${shortName(p)} (name, birth year and place, work) to find the right person on the web. What it finds is seen only by Senior Admins, and nothing is added to the tree unless you choose to. Relatives who are living are never sent.`, 'Continue'))) return;
+  return researchForm(p, { ...opts, living });
+}
+
+function researchForm(p, { onDone, living } = {}) {
   const married = p.gender !== 'male' && store.fam.spouses(p.id).length > 0;
   const maiden = h('input', { type: 'checkbox', name: 'maiden' });
   const hint = h('textarea', { name: 'hint', rows: 2, maxlength: 500, placeholder: 'e.g. He was a timber merchant and may have moved to Delhi in 1947.' });
@@ -316,14 +321,14 @@ export function openResearch(p, { onDone } = {}) {
     h('details.ai-sent-box', { open: true }, h('summary', 'What will be sent for the search'), sent,
       h('p.muted.small', 'Living relatives are never included.')),
     married ? h('label.check', maiden, ' Also search her name before marriage (not shown to visitors)') : null,
-    field('Anything that might help (optional)', hint, 'Please don\'t type details of anyone who is living.'),
+    field('Anything that might help (optional)', hint, 'Please don\'t type details of other relatives who are living.'),
     h('div.form-actions', h('button.btn.primary', { type: 'submit' }, 'Start the search')));
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = form.querySelector('button[type=submit]');
     btn.disabled = true;
     try {
-      const res = await callFunction('research-person', { person_id: p.id, include_maiden: maiden.checked, hint: hint.value.trim() });
+      const res = await callFunction('research-person', { person_id: p.id, include_maiden: maiden.checked, hint: hint.value.trim(), living_ok: !!living });
       waitFor(res.id, body, { onDone });
       form.replaceWith(body);
     } catch (err) {
@@ -450,9 +455,7 @@ export function personAi(p) {
   if (!store.isSenior || store.preview) return null;
   const box = h('section.ai-card-box',
     h('h3', 'AI research ', h('span.tag.warn', 'Pilot')),
-    p.is_living === false
-      ? h('button.btn.small', { type: 'button', onclick: () => openResearch(p, { onDone: load }) }, '🔎 Find more with AI')
-      : h('p.muted.small', 'Web research is only for family members who have passed away, to protect the privacy of the living.'),
+    h('button.btn.small', { type: 'button', onclick: () => openResearch(p, { onDone: load }) }, '🔎 Find more with AI'),
     h('span.ai-card-found'));
   async function load() {
     try {

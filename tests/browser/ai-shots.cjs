@@ -76,10 +76,23 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) process
   await pg.waitForFunction(() => window.__db.ai_findings.some((f) => f.status === 'declined'));
   ok(true, 'finding can be declined');
   await pg.keyboard.press('Escape');
-  // A living person's card: no search button.
+  // A living person's card: a short note first, then the usual window (7 Dec 2026).
   await pg.goto(SITE + `#/tree/${idOf('Bhanna Mal')}?p=${idOf('Sunil Kumar')}`);
-  await pg.waitForSelector('.ai-card-box');
-  ok(await pg.locator('.ai-card-box button').count() === 0, 'no web research for living people');
+  await pg.waitForSelector('.ai-card-box button');
+  await pg.click('.ai-card-box button');
+  await pg.waitForSelector('dialog:has-text("is living")');
+  ok((await pg.textContent('dialog[open]')).includes('details already in the tree'), 'a living person gets a short note first');
+  await pg.screenshot({ path: OUT + 'ai-living-note.png' });
+  await pg.click('dialog[open] button:has-text("Cancel")');
+  await pg.waitForTimeout(300);
+  ok(await pg.locator('dialog[open] .ai-sent').count() === 0, 'Cancel stops the search');
+  await pg.click('.ai-card-box button');
+  await pg.click('dialog[open] button:has-text("Continue")');
+  await pg.waitForSelector('dialog[open] .ai-sent');
+  ok((await pg.textContent('dialog[open] .ai-sent')).includes('Living'), 'the window says the person is living');
+  await pg.click('dialog[open] button:has-text("Start the search")');
+  await pg.waitForFunction(() => window.__lastResearch?.living_ok === true);
+  ok(true, 'the search for a living person is confirmed to the server');
   await ctx.close();
 
   // Dark mode and phone.

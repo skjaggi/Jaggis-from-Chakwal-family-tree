@@ -163,6 +163,7 @@ export function createClient() {
       }
       if (name === 'ask-tree') { await new Promise((r) => setTimeout(r, 400)); return { data: fakeAsk(body.question), error: null }; }
       if (name === 'research-person') {
+        window.__lastResearch = body;
         const f = sampleFinding(body.person_id, 'running'); f.created_at = new Date().toISOString(); db.ai_findings.push(f);
         setTimeout(() => { f.status = 'pending'; }, window.__FAKE_AI_WAIT__ ?? 3000);
         return { data: { id: f.id, today: 0.36, cap: 2 }, error: null };
