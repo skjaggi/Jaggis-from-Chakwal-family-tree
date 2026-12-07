@@ -80,7 +80,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) process
   await pg.goto(SITE + `#/tree/${idOf('Bhanna Mal')}?p=${idOf('Sunil Kumar')}`);
   await pg.waitForSelector('.ai-card-box button');
   await pg.click('.ai-card-box button');
-  await pg.waitForSelector('dialog:has-text("is living")');
+  await pg.waitForSelector('dialog:has-text("You can cancel if you do not want")');
   ok((await pg.textContent('dialog[open]')).includes('details already in the tree'), 'a living person gets a short note first');
   await pg.screenshot({ path: OUT + 'ai-living-note.png' });
   await pg.click('dialog[open] button:has-text("Cancel")');
