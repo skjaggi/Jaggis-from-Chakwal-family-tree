@@ -184,7 +184,7 @@ export async function renderAi(page, query) {
     const who = personFilter && store.fam.byId.get(personFilter);
     clear(findingsBox,
       who ? h('p', `Showing findings about ${fullName(who)}. `, h('a', { href: '#/ai' }, 'Show everyone')) : null,
-      rows.length ? null : h('p.muted', 'No findings yet. Search for someone above, or use "Find more with AI" on the card of a family member who has passed away.'),
+      rows.length ? null : h('p.muted', 'No findings yet. Search for someone above, or use "Find more with AI" on anyone\'s card.'),
       waiting.length ? [h('h3', `Waiting for you (${waiting.length})`), waiting.map((r) => findingCard(r, { onChange: drawFindings }))] : null,
       done.length ? h('details.ai-done', h('summary', `Used, declined or failed (${done.length})`), done.map((r) => findingCard(r, { onChange: drawFindings }))) : null);
     // Keep checking while a search is still running.
