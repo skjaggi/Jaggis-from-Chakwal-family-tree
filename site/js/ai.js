@@ -303,7 +303,7 @@ function searchProfile(p, includeMaiden) {
 // (Sunil, 7 Dec 2026), then the usual window that lists what will be sent.
 export async function openResearch(p, opts = {}) {
   const living = p.is_living !== false;
-  if (living && !(await confirmDialog(`This person is living, or not marked as passed away. The search uses the details already in the tree (name, birth year and place, work) to find the right person on the web. Only you, and anyone else who can use Ask AI, will see what it finds, and nothing is added to the tree unless you choose to. Relatives who are living are never sent.`, 'Continue'))) return;
+  if (living && !(await confirmDialog(`The search uses the details already in the tree (name, birth year and place, work) to find the right person on the web. You can cancel if you do not want to use the information. Only you, and anyone else who can use Ask AI, will see what it finds, and nothing is added to the tree unless you choose to.`, 'Continue'))) return;
   return researchForm(p, { ...opts, living });
 }
 
