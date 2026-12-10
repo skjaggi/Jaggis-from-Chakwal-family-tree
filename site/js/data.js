@@ -11,6 +11,15 @@ export const store = {
   profile: null,
   fam: null,
   photoUrls: new Map(),
+  // Birthdays, day and month only (loadBirthdays): signed-in members only.
+  birthdays: new Map(),
+  birthdaysReady: false,
+  // Wedding anniversaries, day and month only, by union id (loadAnniversaries).
+  anniversaries: new Map(),
+  anniversariesReady: false,
+  // Day and month of death, by person (loadDeathDays).
+  deathDays: new Map(),
+  deathDaysReady: false,
   listeners: new Set(),
   onChange(fn) {
     this.listeners.add(fn);
@@ -192,7 +201,7 @@ export async function loadData() {
   for (const p of people) p._order = p.birth_order ?? 1e6;
   store.raw = { people, details, parentChild, unions };
   store.fam = buildFamily({ people, details, parentChild, unions });
-  await loadPhotoUrls(people);
+  await Promise.all([loadPhotoUrls(people), loadBirthdays(), loadAnniversaries(), loadDeathDays()]);
   // Reloaded while viewing as a member: show only what they would see.
   if (store.viewAs) store.viewAs.reapply();
 }
@@ -230,6 +239,96 @@ async function loadPhotoUrls(people) {
     });
   }
   photoLinksAt = Date.now();
+}
+
+// Birthdays (day and month only, no year): signed-in family members only.
+// store.birthdaysReady is false until the database has the birthdays table
+// (supabase/updates/2026-12-10-birthdays-and-reminder-emails.sql), so the site hides them till then.
+export async function loadBirthdays() {
+  store.birthdays = new Map();
+  store.birthdaysReady = false;
+  if (store.preview || !store.signedIn || !store.profile) return;
+  let data, error;
+  try { ({ data, error } = await store.sb.from('birthdays').select('person_id,month,day,added_by')); } catch (e) { error = e; }
+  if (error) { console.warn('birthdays', error.message); return; }
+  for (const r of data || []) store.birthdays.set(r.person_id, r);
+  store.birthdaysReady = true;
+}
+export async function saveBirthday(personId, month, day) {
+  const had = store.birthdays.get(personId);
+  const q = had
+    ? store.sb.from('birthdays').update({ month, day }).eq('person_id', personId).select('person_id')
+    : store.sb.from('birthdays').insert({ person_id: personId, month, day, added_by: store.session?.user?.id }).select('person_id');
+  const { data, error } = await q;
+  if (error) throw error;
+  if (!data?.length) throw new Error('Only whoever added this birthday, the branch admin for this person, or the admin can change it.');
+  await loadBirthdays();
+}
+export async function removeBirthday(personId) {
+  const { data, error } = await store.sb.from('birthdays').delete().eq('person_id', personId).select('person_id');
+  if (error) throw error;
+  if (!data?.length) throw new Error('Only whoever added this birthday, the branch admin for this person, or the admin can remove it.');
+  await loadBirthdays();
+}
+
+// Wedding anniversaries (day and month of a marriage; the year is the marriage
+// year in the tree): signed-in family members only. Hidden until the database
+// has the table (supabase/updates/2026-12-10-anniversaries.sql).
+export async function loadAnniversaries() {
+  store.anniversaries = new Map();
+  store.anniversariesReady = false;
+  if (store.preview || !store.signedIn || !store.profile) return;
+  let data, error;
+  try { ({ data, error } = await store.sb.from('anniversaries').select('union_id,month,day,added_by')); } catch (e) { error = e; }
+  if (error) { console.warn('anniversaries', error.message); return; }
+  for (const r of data || []) store.anniversaries.set(r.union_id, r);
+  store.anniversariesReady = true;
+}
+export async function saveAnniversary(unionId, month, day) {
+  const had = store.anniversaries.get(unionId);
+  const q = had
+    ? store.sb.from('anniversaries').update({ month, day }).eq('union_id', unionId).select('union_id')
+    : store.sb.from('anniversaries').insert({ union_id: unionId, month, day, added_by: store.session?.user?.id }).select('union_id');
+  const { data, error } = await q;
+  if (error) throw error;
+  if (!data?.length) throw new Error('Only whoever added this anniversary, the branch admin for the couple, or the admin can change it.');
+}
+export async function removeAnniversary(unionId) {
+  const { data, error } = await store.sb.from('anniversaries').delete().eq('union_id', unionId).select('union_id');
+  if (error) throw error;
+  if (!data?.length) throw new Error('Only whoever added this anniversary, the branch admin for the couple, or the admin can remove it.');
+}
+// The admin, or a branch admin of either partner, fills in or corrects the marriage year.
+export async function setMarriageYear(unionId, year) {
+  const { error } = await store.sb.rpc('set_marriage_year', { u: unionId, yr: year || '' });
+  if (error) throw new Error(error.message);
+}
+
+// Day and month of death (the year is the death year in the tree): signed-in
+// family members only, same rules as birthdays. Hidden until the database has
+// the table (supabase/updates/2026-12-10-death-days.sql).
+export async function loadDeathDays() {
+  store.deathDays = new Map();
+  store.deathDaysReady = false;
+  if (store.preview || !store.signedIn || !store.profile) return;
+  let data, error;
+  try { ({ data, error } = await store.sb.from('death_days').select('person_id,month,day,added_by')); } catch (e) { error = e; }
+  if (error) { console.warn('death_days', error.message); return; }
+  for (const r of data || []) store.deathDays.set(r.person_id, r);
+  store.deathDaysReady = true;
+}
+export async function saveDeathDay(personId, month, day) {
+  const q = store.deathDays.get(personId)
+    ? store.sb.from('death_days').update({ month, day }).eq('person_id', personId).select('person_id')
+    : store.sb.from('death_days').insert({ person_id: personId, month, day, added_by: store.session?.user?.id }).select('person_id');
+  const { data, error } = await q;
+  if (error) throw error;
+  if (!data?.length) throw new Error('Only whoever added this date, the branch admin for this person, or the admin can change it.');
+}
+export async function removeDeathDay(personId) {
+  const { data, error } = await store.sb.from('death_days').delete().eq('person_id', personId).select('person_id');
+  if (error) throw error;
+  if (!data?.length) throw new Error('Only whoever added this date, the branch admin for this person, or the admin can remove it.');
 }
 
 // "Family branch only" photos are shown through private links that stop

@@ -20,6 +20,8 @@ import { downloadGedcom } from './gedcom.js';
 import { countView } from './count.js';
 import { renderLibrary } from './library.js';
 import { renderFaces } from './faces.js';
+import { renderRelated } from './related.js';
+import { stopRemindersFromLink } from './occasions.js';
 import { renderStorage } from './storage.js';
 import { openViewAsPicker, renderViewAsBanner, exitViewAs, resumeViewAs } from './view-as.js';
 
@@ -33,7 +35,7 @@ function parseHash() {
   if (/^(access_token|error|type)=/.test(raw)) raw = ''; // sign-in redirect, handled by Supabase
   const [path, query = ''] = raw.split('?');
   const [view, root] = path.split('/');
-  state.view = ['tree', 'outline', 'review', 'mine', 'members', 'invite', 'dashboard', 'export', 'blessings', 'library', 'book', 'ai', 'faces', 'storage'].includes(view) ? view : 'tree';
+  state.view = ['tree', 'outline', 'review', 'mine', 'members', 'invite', 'dashboard', 'export', 'blessings', 'library', 'book', 'ai', 'faces', 'storage', 'related'].includes(view) ? view : 'tree';
   state.root = root && store.fam.byId.has(root) ? root : store.fam.defaultRootId;
   const params = new URLSearchParams(query);
   state.query = params;
@@ -131,6 +133,7 @@ async function route() {
     const page = $('page');
     if (state.view === 'dashboard') return renderDashboard(page);
     if (state.view === 'export') return renderExport(page);
+    if (state.view === 'related') return renderRelated(page, state.query);
     // The Library is for signed-in family members (the preview shows it too).
     if (state.view === 'library' && (store.signedIn || store.preview)) return renderLibrary(page, { person: state.query.get('person'), photo: state.query.get('photo'), onSignIn: openSignIn });
     // A shared family book link opens for anyone who has it.
@@ -551,7 +554,10 @@ async function start() {
   // different start themselves.
   let lastTop = store.fam.defaultRootId;
   store.onChange(async () => {
-    await renderHeader();
+    // Decide about a new top straight away, with the data of this change:
+    // waiting for the header first let a second change (several come in a
+    // row when a parent is added) overtake this one, and the tree could stay
+    // on the old top.
     needsRedraw = true; // redraw with new data, keeping what is open
     const was = lastTop;
     lastTop = store.fam.defaultRootId;
@@ -560,12 +566,15 @@ async function start() {
         && (store.fam.lineage(was).includes(lastTop) || store.fam.spouses(lastTop).some((x) => x.person?.id === was))) {
       history.replaceState(null, '', `#/${state.view}/${lastTop}${state.selected ? `?p=${state.selected}` : ''}`);
     }
+    await renderHeader();
     route();
   });
   parseHash();
   await renderHeader();
   if (!location.hash || /^#(access_token|error)/.test(location.hash)) go({ view: 'tree', root: savedStart() || store.fam.defaultRootId, selected: null }, true);
   else route();
+  // "Stop these emails" in a Coming up email.
+  stopRemindersFromLink();
   // "Sign in" on the Help and Ancestors pages lands here with ?signin=1.
   if (/[?&]signin=1\b/.test(location.hash)) {
     history.replaceState(null, '', location.hash.replace(/[?&]signin=1\b/, ''));

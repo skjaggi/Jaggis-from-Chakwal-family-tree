@@ -1,0 +1,773 @@
+{
+ "generated_from": "tests/browser/sample-family/build.py (made-up family)",
+ "people": [
+  {
+   "id": "2afab9b7-df1d-5e25-b967-63ed253999f8",
+   "title": null,
+   "given_name": "Walter James",
+   "surname": "Harper",
+   "other_names": null,
+   "gender": "male",
+   "generation": 1,
+   "birth_order": 1,
+   "is_living": false,
+   "photo_path": "img/demo/harpers/walter.jpg",
+   "photo_visibility": "public"
+  },
+  {
+   "id": "2b59fe2f-0717-5344-974f-d91ed6035365",
+   "title": null,
+   "given_name": "Dorothy Ann",
+   "surname": "Mitchell",
+   "other_names": "Harper",
+   "gender": "female",
+   "generation": 1,
+   "birth_order": 1,
+   "is_living": false,
+   "photo_path": "img/demo/harpers/dorothy.jpg",
+   "photo_visibility": "public"
+  },
+  {
+   "id": "8da14b10-2de0-50c7-bea5-4043a8e5ffb1",
+   "title": null,
+   "given_name": "Robert",
+   "surname": "Carter",
+   "other_names": null,
+   "gender": "male",
+   "generation": 2,
+   "birth_order": 1,
+   "is_living": true,
+   "photo_path": "img/demo/harpers/robert.jpg",
+   "photo_visibility": "public"
+  },
+  {
+   "id": "218d5a28-320f-55fc-9818-6ce20971ec5d",
+   "title": null,
+   "given_name": "Linda",
+   "surname": "Harper",
+   "other_names": "Carter",
+   "gender": "female",
+   "generation": 2,
+   "birth_order": 1,
+   "is_living": true,
+   "photo_path": "img/demo/harpers/linda.jpg",
+   "photo_visibility": "public"
+  },
+  {
+   "id": "59ed839a-16fa-5be2-bf52-abe429724b45",
+   "title": null,
+   "given_name": "Susan",
+   "surname": "Harper",
+   "other_names": "Bennett",
+   "gender": "female",
+   "generation": 2,
+   "birth_order": 2,
+   "is_living": true,
+   "photo_path": "img/demo/harpers/susan.jpg",
+   "photo_visibility": "public"
+  },
+  {
+   "id": "d6e5d5c7-31cb-5e2a-954f-4697c71da0b2",
+   "title": null,
+   "given_name": "Michael",
+   "surname": "Bennett",
+   "other_names": null,
+   "gender": "male",
+   "generation": 2,
+   "birth_order": 2,
+   "is_living": true,
+   "photo_path": "img/demo/harpers/michael.jpg",
+   "photo_visibility": "public"
+  },
+  {
+   "id": "a99e98f3-5c94-58f5-8620-3f45c5a68848",
+   "title": null,
+   "given_name": "James",
+   "surname": "Harper",
+   "other_names": null,
+   "gender": "male",
+   "generation": 2,
+   "birth_order": 3,
+   "is_living": true,
+   "photo_path": "img/demo/harpers/jim.jpg",
+   "photo_visibility": "public"
+  },
+  {
+   "id": "10897f8b-fbf6-58e4-841c-e565e3c143dd",
+   "title": null,
+   "given_name": "Karen",
+   "surname": "Lopez",
+   "other_names": "Harper",
+   "gender": "female",
+   "generation": 2,
+   "birth_order": 3,
+   "is_living": true,
+   "photo_path": "img/demo/harpers/karen.jpg",
+   "photo_visibility": "public"
+  },
+  {
+   "id": "7a9c5bc6-993a-5667-aa0d-add99e454e12",
+   "title": null,
+   "given_name": "Emily",
+   "surname": "Carter",
+   "other_names": "Brooks",
+   "gender": "female",
+   "generation": 3,
+   "birth_order": 1,
+   "is_living": true,
+   "photo_path": "img/demo/harpers/emily.jpg",
+   "photo_visibility": "public"
+  },
+  {
+   "id": "8e7d59f2-2095-56f1-97b8-d22ce7d2a1fd",
+   "title": null,
+   "given_name": "Daniel",
+   "surname": "Brooks",
+   "other_names": null,
+   "gender": "male",
+   "generation": 3,
+   "birth_order": 1,
+   "is_living": true,
+   "photo_path": "img/demo/harpers/daniel.jpg",
+   "photo_visibility": "public"
+  },
+  {
+   "id": "7395254f-5fde-56b7-a6ff-2f712680f68b",
+   "title": null,
+   "given_name": "Ryan",
+   "surname": "Carter",
+   "other_names": null,
+   "gender": "male",
+   "generation": 3,
+   "birth_order": 2,
+   "is_living": true,
+   "photo_path": "img/demo/harpers/ryan.jpg",
+   "photo_visibility": "public"
+  },
+  {
+   "id": "f4f12f8e-dbb0-5354-9804-e0b53ce81870",
+   "title": null,
+   "given_name": "Megan",
+   "surname": "Foster",
+   "other_names": "Carter",
+   "gender": "female",
+   "generation": 3,
+   "birth_order": 2,
+   "is_living": true,
+   "photo_path": "img/demo/harpers/megan.jpg",
+   "photo_visibility": "public"
+  },
+  {
+   "id": "25e663ab-cb08-5ccd-91c2-a814f6d7f9f9",
+   "title": null,
+   "given_name": "Jessica",
+   "surname": "Bennett",
+   "other_names": "Reed",
+   "gender": "female",
+   "generation": 3,
+   "birth_order": 3,
+   "is_living": true,
+   "photo_path": "img/demo/harpers/jessica.jpg",
+   "photo_visibility": "public"
+  },
+  {
+   "id": "07d6819e-042c-592c-adf0-7a7ef6b73cff",
+   "title": null,
+   "given_name": "Kevin",
+   "surname": "Reed",
+   "other_names": null,
+   "gender": "male",
+   "generation": 3,
+   "birth_order": 3,
+   "is_living": true,
+   "photo_path": "img/demo/harpers/kevin.jpg",
+   "photo_visibility": "public"
+  },
+  {
+   "id": "a7b7d0c1-1c31-5cd8-8c6b-6d2f5aa75be1",
+   "title": null,
+   "given_name": "Andrew",
+   "surname": "Bennett",
+   "other_names": null,
+   "gender": "male",
+   "generation": 3,
+   "birth_order": 4,
+   "is_living": true,
+   "photo_path": "img/demo/harpers/andrew.jpg",
+   "photo_visibility": "public"
+  },
+  {
+   "id": "19cbfa22-dd02-5144-9a36-9ca27f83099b",
+   "title": null,
+   "given_name": "Sophia",
+   "surname": "Harper",
+   "other_names": null,
+   "gender": "female",
+   "generation": 3,
+   "birth_order": 5,
+   "is_living": true,
+   "photo_path": "img/demo/harpers/sophia.jpg",
+   "photo_visibility": "public"
+  },
+  {
+   "id": "e06640dd-1879-5d53-9c01-7bcbebd55878",
+   "title": null,
+   "given_name": "Olivia",
+   "surname": "Brooks",
+   "other_names": null,
+   "gender": "female",
+   "generation": 4,
+   "birth_order": 1,
+   "is_living": true,
+   "photo_path": "img/demo/harpers/olivia.jpg",
+   "photo_visibility": "public"
+  },
+  {
+   "id": "f258caa1-3646-5008-8d4d-5f475dd45862",
+   "title": null,
+   "given_name": "Noah",
+   "surname": "Brooks",
+   "other_names": null,
+   "gender": "male",
+   "generation": 4,
+   "birth_order": 2,
+   "is_living": true,
+   "photo_path": "img/demo/harpers/noah.jpg",
+   "photo_visibility": "public"
+  },
+  {
+   "id": "d1c0bf9d-7f3e-5ab2-9b9b-c9e90f716001",
+   "title": null,
+   "given_name": "Lily",
+   "surname": "Carter",
+   "other_names": null,
+   "gender": "female",
+   "generation": 4,
+   "birth_order": 3,
+   "is_living": true,
+   "photo_path": "img/demo/harpers/lily.jpg",
+   "photo_visibility": "public"
+  },
+  {
+   "id": "cb0537c4-f0d1-5e12-b93b-266a9f2966f4",
+   "title": null,
+   "given_name": "Mason",
+   "surname": "Reed",
+   "other_names": null,
+   "gender": "male",
+   "generation": 4,
+   "birth_order": 4,
+   "is_living": true,
+   "photo_path": "img/demo/harpers/mason.jpg",
+   "photo_visibility": "public"
+  }
+ ],
+ "person_details": [
+  {
+   "person_id": "2afab9b7-df1d-5e25-b967-63ed253999f8",
+   "visibility": "public",
+   "birth_date": "1931",
+   "birth_place": "Marion, Ohio",
+   "death_date": "2012",
+   "death_place": "Marion, Ohio",
+   "profession": "Farmer",
+   "notes": "Walter was nineteen when his draft letter came in the fall of 1950, the same week the corn was ready to pick. His father finished the harvest alone, and Walter spent two winters in Korea with an Army engineer unit, building roads and bridges in cold he said made an Ohio January feel like June. He carried one photograph the whole time: a girl from Bucyrus who wrote to him every Sunday. He came home in 1953, drove straight to Bucyrus before he had even unpacked, and took Dorothy to the movies. They married the next year.\n\nHe farmed the home place for forty years and never once talked about the war at the supper table. What he talked about was tomatoes. Every August he weighed the biggest one on the kitchen scale and wrote the number on the cellar door. The record, 2 pounds 9 ounces in 1977, is still there in pencil.",
+   "sources": "Sample family made up for the Help pictures.",
+   "uncertainty": null
+  },
+  {
+   "person_id": "2b59fe2f-0717-5344-974f-d91ed6035365",
+   "visibility": "public",
+   "birth_date": "1934",
+   "birth_place": "Bucyrus, Ohio",
+   "death_date": "2019",
+   "death_place": "Marion, Ohio",
+   "profession": "Schoolteacher",
+   "notes": "Dorothy was sixteen when a tall farm boy from Marion stepped on her foot during a square dance at the county fair, and apologized so many times that her friends teased her for a month. When Walter shipped out to Korea, she wrote to him every Sunday night for two and a half years: 131 letters, each one numbered in the corner so he would know if one went missing. He kept every one in a cigar box under the bed.\n\nShe taught third grade at Pleasant Elementary for 31 years and could still name most of her pupils decades later. Her answer to any child who said \"I can't\" was always the same: \"Then you can't yet.\" Former students sent her Christmas cards until the year she died. The cigar box of letters now belongs to her granddaughter Emily.",
+   "sources": "Sample family made up for the Help pictures.",
+   "uncertainty": null
+  },
+  {
+   "person_id": "8da14b10-2de0-50c7-bea5-4043a8e5ffb1",
+   "visibility": "branch",
+   "birth_date": "1954",
+   "birth_place": "Dayton, Ohio",
+   "death_date": null,
+   "death_place": null,
+   "profession": "Civil engineer",
+   "notes": "Robert met the Harper family before he met Linda. In the summer of 1979, as a young engineer with the state highway department, he was surveying for a new bridge over the creek at the edge of the Harper farm when Walter came out with a jug of iced tea and a warning about the bull in the next field. Robert ignored the warning. The bull did not ignore Robert, and he went over the fence so fast he left a shoe behind. Linda, home for the weekend, laughed so hard she had to sit down in the grass. He came back the next Saturday for the shoe and stayed for supper.\n\nOver his career he designed or inspected more than forty bridges across central Ohio. He still slows down on every one of them, and the family has learned not to ask why, because he will tell you.",
+   "sources": null,
+   "uncertainty": null
+  },
+  {
+   "person_id": "218d5a28-320f-55fc-9818-6ce20971ec5d",
+   "visibility": "branch",
+   "birth_date": "1956",
+   "birth_place": "Marion, Ohio",
+   "death_date": null,
+   "death_place": null,
+   "profession": "Nurse",
+   "notes": "As the eldest of three farm kids, Linda learned early that cows don't care if it's Christmas. That stubbornness came in handy on January 26, 1978, the morning of the great Ohio blizzard. Linda was a student nurse in Columbus, the buses had stopped, and the drifts were taller than the parked cars. She walked two and a half miles to the hospital in her father's old Army boots and stayed for three days, sleeping on a cot in the linen room because nobody could get in to relieve the night shift.\n\nShe nursed for 38 years, most of them on the maternity ward, and likes to say she has held more newborns than anyone in Franklin County. Two of them were her own grandchildren, Olivia and Noah, who were born on her floor.",
+   "sources": null,
+   "uncertainty": null
+  },
+  {
+   "person_id": "59ed839a-16fa-5be2-bf52-abe429724b45",
+   "visibility": "branch",
+   "birth_date": "1959",
+   "birth_place": "Marion, Ohio",
+   "death_date": null,
+   "death_place": null,
+   "profession": "Librarian",
+   "notes": "The county bookmobile came down the road past the farm every second Tuesday, and Susan, aged seven, decided she would drive it one day. She read everything on board twice, and one afternoon hid behind the back shelf to find out where it went next. The driver found her two farms later and brought her home in time for supper, where nobody had yet noticed she was missing.\n\nShe never did drive the bookmobile, but she became a librarian. She moved to Indianapolis for her first library job in 1981 and stayed 35 years, and the Saturday story hour she started there still runs today. Her one rule at home: any child could stay up late, as long as they were reading. Jessica and Andrew took full advantage.",
+   "sources": null,
+   "uncertainty": null
+  },
+  {
+   "person_id": "d6e5d5c7-31cb-5e2a-954f-4697c71da0b2",
+   "visibility": "branch",
+   "birth_date": "1957",
+   "birth_place": "Indianapolis, Indiana",
+   "death_date": null,
+   "death_place": null,
+   "profession": "Pharmacist",
+   "notes": "Michael grew up above Bennett's Drug Store on the east side of Indianapolis, which his grandfather opened in 1928 after crossing from Cornwall, England, with one suitcase and a notebook of remedies. Michael's first job, at eight, was stocking the penny candy. By sixteen he could make a chocolate malt at the soda fountain with his eyes closed.\n\nIn 1981 a young librarian came in with a terrible summer cold and asked for something that wouldn't make her sleepy, because she had a story hour at ten. He told her tea with honey would do, and lost the sale. She came back the next week just to tell him it had worked. They were married two years later, and he still keeps a jar of honey on the counter for anyone who comes in sniffling.",
+   "sources": null,
+   "uncertainty": null
+  },
+  {
+   "person_id": "a99e98f3-5c94-58f5-8620-3f45c5a68848",
+   "visibility": "branch",
+   "birth_date": "1963",
+   "birth_place": "Marion, Ohio",
+   "death_date": null,
+   "death_place": null,
+   "profession": "High-school coach",
+   "notes": "Jim was the baby of the family, and the only Harper child who never took to farming: he would rather throw a ball against the barn than milk anything. In 1987, with a brand-new teaching degree and a car whose heater didn't work, he took the first coaching job he was offered, in Texas, partly because nobody there would need a heater. His mother cried at the end of the driveway. His father handed him a sack of tomatoes for the road.\n\nHe coached high-school baseball for 30 years and won one state title, but what he is proudest of is that 41 of his players became teachers or coaches themselves. Every summer he drove his family 1,200 miles back to Marion for the Fourth of July, a trip the Harpers still call \"the long way home.\"",
+   "sources": null,
+   "uncertainty": null
+  },
+  {
+   "person_id": "10897f8b-fbf6-58e4-841c-e565e3c143dd",
+   "visibility": "branch",
+   "birth_date": "1965",
+   "birth_place": "San Antonio, Texas",
+   "death_date": null,
+   "death_place": null,
+   "profession": "Bank manager",
+   "notes": "Karen grew up in San Antonio, in a house where Christmas Eve began at dawn with the tamalada: every aunt, cousin and grandmother around one long table, spreading masa on corn husks and catching up on a whole year of news. Her grandmother ran it like a factory line and judged each tamale by holding it up to the light.\n\nWhen she married Jim in 1992, she warned him he would be put to work. His first year he spread the masa so thick that her grandmother named his tamales \"los gorditos,\" the fat ones. Karen leads the tamalada now, in Austin, and Jim's fat ones still get a plate of their own. The family rule: two parts masa to one part filling, lard not oil, and never fewer than ten dozen.",
+   "sources": null,
+   "uncertainty": null
+  },
+  {
+   "person_id": "7a9c5bc6-993a-5667-aa0d-add99e454e12",
+   "visibility": "branch",
+   "birth_date": "1984",
+   "birth_place": "Columbus, Ohio",
+   "death_date": null,
+   "death_place": null,
+   "profession": "Physical therapist",
+   "notes": "Emily started this family tree. After Grandma Dorothy died in 2019, Emily was given the cigar box of letters her grandmother had written to Grandpa Walter in Korea. Reading them at her kitchen table, she found names nobody in the family could place any more: an \"Uncle Fred in Sandusky,\" a baby cousin who appears in one letter and is never mentioned again. She started a list on the back of an envelope. Within a month it was a binder, and within a year it was this website.\n\nAt work she helps people walk again after strokes and surgeries, and she says the job taught her the patience genealogy needs. Her advice to anyone starting out: \"Ask your oldest relative one question this week, and write down the answer the same day.\"",
+   "sources": null,
+   "uncertainty": null
+  },
+  {
+   "person_id": "8e7d59f2-2095-56f1-97b8-d22ce7d2a1fd",
+   "visibility": "branch",
+   "birth_date": "1982",
+   "birth_place": "Cleveland, Ohio",
+   "death_date": null,
+   "death_place": null,
+   "profession": "Software developer",
+   "notes": "Daniel met Emily in 2006, when they both turned up to rent the same apartment in Columbus. Neither of them got it, so they went for coffee to complain instead.\n\nHis proudest piece of software was never sold to anyone. In 2012 he set up a tablet for Grandma Dorothy so she could video-call with baby Olivia. For the first month, every call began with a close-up of Dorothy's ear, because she held the tablet to her head like a telephone. Once she got the hang of it, she called every Sunday at seven o'clock sharp, and if nobody answered she rang the house phone to ask whether the internet was broken. He grew up in Cleveland and still cheers for its teams through every losing season, which he says is good training for debugging.",
+   "sources": null,
+   "uncertainty": null
+  },
+  {
+   "person_id": "7395254f-5fde-56b7-a6ff-2f712680f68b",
+   "visibility": "branch",
+   "birth_date": "1987",
+   "birth_place": "Columbus, Ohio",
+   "death_date": null,
+   "death_place": null,
+   "profession": "Firefighter",
+   "notes": "Ryan decided to be a firefighter at six, when a fire truck visited his school and he was allowed to hold the hose. He joined the Columbus fire department at 22. He doesn't say much about the hard days, but the family's favorite story is a small one. In 2014 he climbed forty feet up an oak tree in pouring rain to rescue a kitten, which, the moment he reached it, hopped onto a lower branch and walked down by itself. Its eight-year-old owner wrote him a thank-you letter anyway. It is framed in the station kitchen.\n\nHe cooks for his shift twice a week. His chili came second in the citywide firehouse cook-off in 2021, and he maintains to this day that the judges were bribed.",
+   "sources": null,
+   "uncertainty": null
+  },
+  {
+   "person_id": "f4f12f8e-dbb0-5354-9804-e0b53ce81870",
+   "visibility": "branch",
+   "birth_date": "1989",
+   "birth_place": "Toledo, Ohio",
+   "death_date": null,
+   "death_place": null,
+   "profession": "Graphic designer",
+   "notes": "Megan met Ryan at a pancake breakfast fundraiser at his fire station in 2013. She was there to take photos for a client. He burned her pancake, insisted on making her another, and then another, until she agreed to have dinner with him. When they married in 2016 she designed everything herself, from the invitations to a hand-drawn map to the venue with a little cartoon fire truck in the corner.\n\nEvery December since, she has drawn one Christmas card for the whole family, showing a single moment from that year: Lily's first steps, Jim's \"long way home\" drive, Noah's tooth in the pecan pie. The family keeps them in a scrapbook, and Megan says that in fifty years it will be the best history book the Harpers own.",
+   "sources": null,
+   "uncertainty": null
+  },
+  {
+   "person_id": "25e663ab-cb08-5ccd-91c2-a814f6d7f9f9",
+   "visibility": "branch",
+   "birth_date": "1986",
+   "birth_place": "Indianapolis, Indiana",
+   "death_date": null,
+   "death_place": null,
+   "profession": "Veterinarian",
+   "notes": "Jessica brought home her first patient at nine: a baby robin that had fallen out of the maple in the Bennetts' front yard. She fed it with an eyedropper every two hours for a week, kept an alarm clock beside the shoebox, and made her little brother Andrew take the night shift. The robin flew away on day twelve, and Jessica announced she was going to be an animal doctor.\n\nShe now runs a small-animal clinic in Indianapolis. She met Kevin in 2009, when he came to rewire the clinic and his beagle, Biscuit, ate an entire box of dog treats out of the supply room. Biscuit's emergency visit was free. At their wedding two years later, Biscuit carried the rings.",
+   "sources": null,
+   "uncertainty": null
+  },
+  {
+   "person_id": "07d6819e-042c-592c-adf0-7a7ef6b73cff",
+   "visibility": "branch",
+   "birth_date": "1985",
+   "birth_place": "Louisville, Kentucky",
+   "death_date": null,
+   "death_place": null,
+   "profession": "Electrician",
+   "notes": "Kevin grew up in Louisville, Kentucky, where the first Saturday in May meant a big hat for his mother, a pot of burgoo stew bubbling on the stove all day, and the whole street gathered round one television for the Derby. He still makes the burgoo every May in Indianapolis, from his grandfather's recipe, which lists so many kinds of meat that Jessica has banned him from reading it aloud.\n\nHe became an electrician because of that same grandfather, who wired half the houses on their street. Kevin's favorite job paid nothing: in 2015 he rewired the old Harper farmhouse in Marion so that Grandma Dorothy's Christmas lights would stop blowing the fuse, which ended a family tradition everyone called \"Grandpa's December blackout.\"",
+   "sources": null,
+   "uncertainty": null
+  },
+  {
+   "person_id": "a7b7d0c1-1c31-5cd8-8c6b-6d2f5aa75be1",
+   "visibility": "branch",
+   "birth_date": "1990",
+   "birth_place": "Indianapolis, Indiana",
+   "death_date": null,
+   "death_place": null,
+   "profession": "Chef",
+   "notes": "From the age of eight Andrew spent his summers on the farm in Marion, and every Sunday at six in the morning he stood on a chair beside Grandpa Walter at the griddle. Those Sunday pancakes are the reason Andrew became a chef, and the recipe had never been written down until now:\n\nTwo cups of flour, two tablespoons of sugar, two teaspoons of baking powder, a pinch of salt. Two eggs, two cups of buttermilk, a quarter stick of melted butter. Stir only until it stops looking like flour, because \"lumps are flavor.\" Cook on cast iron, and flip when the bubbles pop and stay open.\n\nAndrew now runs a restaurant kitchen in Indianapolis, where Walter's pancakes are on the Sunday brunch menu as \"The Marion.\" He charges for them, which Grandpa would have found hilarious.",
+   "sources": null,
+   "uncertainty": null
+  },
+  {
+   "person_id": "19cbfa22-dd02-5144-9a36-9ca27f83099b",
+   "visibility": "branch",
+   "birth_date": "1995",
+   "birth_place": "Austin, Texas",
+   "death_date": null,
+   "death_place": null,
+   "profession": "Graduate student",
+   "notes": "In the summer of 2017 Sophia, then 22, sat down with Grandma Dorothy with a phone and a list of questions for a college oral-history project. The interview was supposed to take an hour. It took four afternoons. Dorothy told her about the one-room school she walked to as a girl, the price of a movie ticket in 1953 (thirty-five cents, and Walter paid), and the time she drove the tractor into the pond. Those recordings are now the only way the family can still hear Dorothy's voice and her laugh.\n\nSophia is finishing a history degree in Austin, writing about how ordinary families remember. She says the best question she asked was the last one: \"What do you want us to remember?\" After a long pause, Dorothy answered: \"That we were happy. Mostly. And that pie crust needs cold butter.\"",
+   "sources": null,
+   "uncertainty": null
+  },
+  {
+   "person_id": "e06640dd-1879-5d53-9c01-7bcbebd55878",
+   "visibility": "branch",
+   "birth_date": "2012",
+   "birth_place": "Columbus, Ohio",
+   "death_date": null,
+   "death_place": null,
+   "profession": null,
+   "notes": "Olivia was born in the spring of 2012, and her great-grandpa Walter met her only once, a few weeks before he died. There is one photograph of the two of them, his big farmer's hands holding a very small baby, and it hangs above her bed.\n\nAt ten she decided she wanted to know him anyway. For a school project she interviewed everyone who remembered him and made a booklet called \"The Grandpa I Never Met,\" with a tomato drawn on the cover. She got an A, and Grandma Linda cried reading it. Olivia plays the violin, has kept a list of every book she has read since second grade (412 at last count), and wants to be either a marine biologist or a librarian like Great-aunt Susan.",
+   "sources": null,
+   "uncertainty": null
+  },
+  {
+   "person_id": "f258caa1-3646-5008-8d4d-5f475dd45862",
+   "visibility": "branch",
+   "birth_date": "2015",
+   "birth_place": "Columbus, Ohio",
+   "death_date": null,
+   "death_place": null,
+   "profession": null,
+   "notes": "Noah lost his first tooth at Thanksgiving 2021, in a bite of Grandma Linda's pecan pie, and didn't notice. Nine people spent twenty minutes searching the dining room before Uncle Ryan found it, still in the pie. Noah insisted the Tooth Fairy would take it \"with crumbs,\" and she did, leaving an extra quarter for the trouble.\n\nHe is eleven now and loves dinosaurs, Lego and anything with wheels. He has announced that he will be a firefighter like Uncle Ryan, \"but only for big fires.\" On Sunday mornings he makes Great-grandpa Walter's pancakes with his dad, and he has strong opinions about lumps.",
+   "sources": null,
+   "uncertainty": null
+  },
+  {
+   "person_id": "d1c0bf9d-7f3e-5ab2-9b9b-c9e90f716001",
+   "visibility": "branch",
+   "birth_date": "2018",
+   "birth_place": "Columbus, Ohio",
+   "death_date": null,
+   "death_place": null,
+   "profession": null,
+   "notes": "At Thanksgiving 2025, Lily, then seven, was given the job of saying grace, a job that had belonged to Great-grandpa Walter and then to Grandpa Robert. She stood on her chair, thanked God for the turkey and the pie, and then thanked every single person at the table by name, one at a time, plus the dog, plus Great-grandma Dorothy, \"who is in heaven making pie.\" It took four minutes. Nobody minded.\n\nLily was only a baby when Great-grandma Dorothy died, but she knows her from the stories, and Dorothy's cross-stitch of the Harper farmhouse hangs on her bedroom wall. She is in third grade, loves to draw like her mom, and would like a horse, please.",
+   "sources": null,
+   "uncertainty": null
+  },
+  {
+   "person_id": "cb0537c4-f0d1-5e12-b93b-266a9f2966f4",
+   "visibility": "branch",
+   "birth_date": "2014",
+   "birth_place": "Indianapolis, Indiana",
+   "death_date": null,
+   "death_place": null,
+   "profession": null,
+   "notes": "Mason was four when he announced he would be a veterinarian like his mom and an electrician like his dad, \"at the same time.\" He began by \"rewiring\" the hamster's cage with a spare cable from his dad's van. The hamster was fine. The cable was confiscated.\n\nNow twelve, he plays goalkeeper for his school soccer team, and since 2023 he has spent one week every summer in Uncle Andrew's restaurant kitchen, where he is allowed to crack eggs and touch nothing sharp. He is in charge of the pancake batter on Sunday mornings at his grandparents' house, and he is the only grandchild who has ever beaten Grandpa Michael at chess.",
+   "sources": null,
+   "uncertainty": null
+  }
+ ],
+ "parent_child": [
+  {
+   "id": "a796ac16-0f7e-5605-bd07-da59e64e1cf5",
+   "parent_id": "2afab9b7-df1d-5e25-b967-63ed253999f8",
+   "child_id": "218d5a28-320f-55fc-9818-6ce20971ec5d",
+   "kind": "biological",
+   "confidence": "confirmed",
+   "note": null
+  },
+  {
+   "id": "e5c03d67-8c70-59d9-b992-be9d95b23276",
+   "parent_id": "2afab9b7-df1d-5e25-b967-63ed253999f8",
+   "child_id": "59ed839a-16fa-5be2-bf52-abe429724b45",
+   "kind": "biological",
+   "confidence": "confirmed",
+   "note": null
+  },
+  {
+   "id": "2be76c7e-3564-503b-b9d5-825c193640ff",
+   "parent_id": "2afab9b7-df1d-5e25-b967-63ed253999f8",
+   "child_id": "a99e98f3-5c94-58f5-8620-3f45c5a68848",
+   "kind": "biological",
+   "confidence": "confirmed",
+   "note": null
+  },
+  {
+   "id": "2b78ebda-38ba-5912-8677-37c26a77cde6",
+   "parent_id": "2b59fe2f-0717-5344-974f-d91ed6035365",
+   "child_id": "218d5a28-320f-55fc-9818-6ce20971ec5d",
+   "kind": "biological",
+   "confidence": "confirmed",
+   "note": null
+  },
+  {
+   "id": "b3ca6f8a-6c95-5584-a4b0-ae5db64c4a32",
+   "parent_id": "2b59fe2f-0717-5344-974f-d91ed6035365",
+   "child_id": "59ed839a-16fa-5be2-bf52-abe429724b45",
+   "kind": "biological",
+   "confidence": "confirmed",
+   "note": null
+  },
+  {
+   "id": "5de30958-d93e-5698-8127-f20e78a81145",
+   "parent_id": "2b59fe2f-0717-5344-974f-d91ed6035365",
+   "child_id": "a99e98f3-5c94-58f5-8620-3f45c5a68848",
+   "kind": "biological",
+   "confidence": "confirmed",
+   "note": null
+  },
+  {
+   "id": "7079cfe5-2631-5ea9-825b-0ea4de0469d0",
+   "parent_id": "8da14b10-2de0-50c7-bea5-4043a8e5ffb1",
+   "child_id": "7a9c5bc6-993a-5667-aa0d-add99e454e12",
+   "kind": "biological",
+   "confidence": "confirmed",
+   "note": null
+  },
+  {
+   "id": "1b24f983-099c-5924-a6f9-7b04d1bad832",
+   "parent_id": "8da14b10-2de0-50c7-bea5-4043a8e5ffb1",
+   "child_id": "7395254f-5fde-56b7-a6ff-2f712680f68b",
+   "kind": "biological",
+   "confidence": "confirmed",
+   "note": null
+  },
+  {
+   "id": "79a8d67c-1d53-559c-b109-9d15db4fd536",
+   "parent_id": "218d5a28-320f-55fc-9818-6ce20971ec5d",
+   "child_id": "7a9c5bc6-993a-5667-aa0d-add99e454e12",
+   "kind": "biological",
+   "confidence": "confirmed",
+   "note": null
+  },
+  {
+   "id": "aab7a0e3-aaae-557b-8ded-ad8d2dec27dd",
+   "parent_id": "218d5a28-320f-55fc-9818-6ce20971ec5d",
+   "child_id": "7395254f-5fde-56b7-a6ff-2f712680f68b",
+   "kind": "biological",
+   "confidence": "confirmed",
+   "note": null
+  },
+  {
+   "id": "2114e3ae-6648-5238-ba0f-f96d0e12efe5",
+   "parent_id": "d6e5d5c7-31cb-5e2a-954f-4697c71da0b2",
+   "child_id": "25e663ab-cb08-5ccd-91c2-a814f6d7f9f9",
+   "kind": "biological",
+   "confidence": "confirmed",
+   "note": null
+  },
+  {
+   "id": "764bbefc-fa4f-5ee1-ab9d-382e5b1b7e9a",
+   "parent_id": "d6e5d5c7-31cb-5e2a-954f-4697c71da0b2",
+   "child_id": "a7b7d0c1-1c31-5cd8-8c6b-6d2f5aa75be1",
+   "kind": "biological",
+   "confidence": "confirmed",
+   "note": null
+  },
+  {
+   "id": "eacfc89c-f061-5498-a4b3-2cbed94bc75e",
+   "parent_id": "59ed839a-16fa-5be2-bf52-abe429724b45",
+   "child_id": "25e663ab-cb08-5ccd-91c2-a814f6d7f9f9",
+   "kind": "biological",
+   "confidence": "confirmed",
+   "note": null
+  },
+  {
+   "id": "6b441ca2-66d7-50a9-9f0b-ee7170ba2f1e",
+   "parent_id": "59ed839a-16fa-5be2-bf52-abe429724b45",
+   "child_id": "a7b7d0c1-1c31-5cd8-8c6b-6d2f5aa75be1",
+   "kind": "biological",
+   "confidence": "confirmed",
+   "note": null
+  },
+  {
+   "id": "c80b856c-89ff-5be7-814b-01614fced98a",
+   "parent_id": "a99e98f3-5c94-58f5-8620-3f45c5a68848",
+   "child_id": "19cbfa22-dd02-5144-9a36-9ca27f83099b",
+   "kind": "biological",
+   "confidence": "confirmed",
+   "note": null
+  },
+  {
+   "id": "88dacfb9-9b81-51d2-b55a-b03711082475",
+   "parent_id": "10897f8b-fbf6-58e4-841c-e565e3c143dd",
+   "child_id": "19cbfa22-dd02-5144-9a36-9ca27f83099b",
+   "kind": "biological",
+   "confidence": "confirmed",
+   "note": null
+  },
+  {
+   "id": "b7db0661-8578-58e9-ae59-75d463b03bb7",
+   "parent_id": "8e7d59f2-2095-56f1-97b8-d22ce7d2a1fd",
+   "child_id": "e06640dd-1879-5d53-9c01-7bcbebd55878",
+   "kind": "biological",
+   "confidence": "confirmed",
+   "note": null
+  },
+  {
+   "id": "8e003e7e-ee50-5336-b257-fa2848c19c06",
+   "parent_id": "8e7d59f2-2095-56f1-97b8-d22ce7d2a1fd",
+   "child_id": "f258caa1-3646-5008-8d4d-5f475dd45862",
+   "kind": "biological",
+   "confidence": "confirmed",
+   "note": null
+  },
+  {
+   "id": "703cf8ca-62da-5434-a2ac-ecf77d24ca16",
+   "parent_id": "7a9c5bc6-993a-5667-aa0d-add99e454e12",
+   "child_id": "e06640dd-1879-5d53-9c01-7bcbebd55878",
+   "kind": "biological",
+   "confidence": "confirmed",
+   "note": null
+  },
+  {
+   "id": "2794b0ee-87c1-5370-ba23-20fb82e1b1d8",
+   "parent_id": "7a9c5bc6-993a-5667-aa0d-add99e454e12",
+   "child_id": "f258caa1-3646-5008-8d4d-5f475dd45862",
+   "kind": "biological",
+   "confidence": "confirmed",
+   "note": null
+  },
+  {
+   "id": "1b01aae8-66d0-5853-8a5b-df2914f5c96a",
+   "parent_id": "7395254f-5fde-56b7-a6ff-2f712680f68b",
+   "child_id": "d1c0bf9d-7f3e-5ab2-9b9b-c9e90f716001",
+   "kind": "biological",
+   "confidence": "confirmed",
+   "note": null
+  },
+  {
+   "id": "c2243871-b0f7-5a41-a65f-33890d9465be",
+   "parent_id": "f4f12f8e-dbb0-5354-9804-e0b53ce81870",
+   "child_id": "d1c0bf9d-7f3e-5ab2-9b9b-c9e90f716001",
+   "kind": "biological",
+   "confidence": "confirmed",
+   "note": null
+  },
+  {
+   "id": "64610ada-1525-5dc3-ac5e-60bd04586973",
+   "parent_id": "07d6819e-042c-592c-adf0-7a7ef6b73cff",
+   "child_id": "cb0537c4-f0d1-5e12-b93b-266a9f2966f4",
+   "kind": "biological",
+   "confidence": "confirmed",
+   "note": null
+  },
+  {
+   "id": "da35e25f-8173-5af4-940d-e7a7f0fd3dcf",
+   "parent_id": "25e663ab-cb08-5ccd-91c2-a814f6d7f9f9",
+   "child_id": "cb0537c4-f0d1-5e12-b93b-266a9f2966f4",
+   "kind": "biological",
+   "confidence": "confirmed",
+   "note": null
+  }
+ ],
+ "unions": [
+  {
+   "id": "0f113a3f-6cf3-5d69-ab0e-a984812770e6",
+   "partner_a": "2afab9b7-df1d-5e25-b967-63ed253999f8",
+   "partner_b": "2b59fe2f-0717-5344-974f-d91ed6035365",
+   "status": "married",
+   "start_date": "1954",
+   "end_date": null,
+   "sort_order": 0,
+   "note": null
+  },
+  {
+   "id": "881ceded-2db5-5269-b72c-3eaac6b7fb17",
+   "partner_a": "8da14b10-2de0-50c7-bea5-4043a8e5ffb1",
+   "partner_b": "218d5a28-320f-55fc-9818-6ce20971ec5d",
+   "status": "married",
+   "start_date": "1981",
+   "end_date": null,
+   "sort_order": 0,
+   "note": null
+  },
+  {
+   "id": "8fb51543-64b9-5857-88ab-e64251140faf",
+   "partner_a": "d6e5d5c7-31cb-5e2a-954f-4697c71da0b2",
+   "partner_b": "59ed839a-16fa-5be2-bf52-abe429724b45",
+   "status": "married",
+   "start_date": "1983",
+   "end_date": null,
+   "sort_order": 0,
+   "note": null
+  },
+  {
+   "id": "f74f151c-becf-54e5-a314-ddf37d4dac72",
+   "partner_a": "a99e98f3-5c94-58f5-8620-3f45c5a68848",
+   "partner_b": "10897f8b-fbf6-58e4-841c-e565e3c143dd",
+   "status": "married",
+   "start_date": "1992",
+   "end_date": null,
+   "sort_order": 0,
+   "note": null
+  },
+  {
+   "id": "cab5b487-3ca8-559a-a5a0-38633cc59ace",
+   "partner_a": "8e7d59f2-2095-56f1-97b8-d22ce7d2a1fd",
+   "partner_b": "7a9c5bc6-993a-5667-aa0d-add99e454e12",
+   "status": "married",
+   "start_date": "2009",
+   "end_date": null,
+   "sort_order": 0,
+   "note": null
+  },
+  {
+   "id": "2cdce130-5c12-5a55-88a9-84e27d51b97a",
+   "partner_a": "7395254f-5fde-56b7-a6ff-2f712680f68b",
+   "partner_b": "f4f12f8e-dbb0-5354-9804-e0b53ce81870",
+   "status": "married",
+   "start_date": "2016",
+   "end_date": null,
+   "sort_order": 0,
+   "note": null
+  },
+  {
+   "id": "a9c15a5d-55a1-58a2-b780-42b02766790c",
+   "partner_a": "07d6819e-042c-592c-adf0-7a7ef6b73cff",
+   "partner_b": "25e663ab-cb08-5ccd-91c2-a814f6d7f9f9",
+   "status": "married",
+   "start_date": "2011",
+   "end_date": null,
+   "sort_order": 0,
+   "note": null
+  }
+ ]
+}

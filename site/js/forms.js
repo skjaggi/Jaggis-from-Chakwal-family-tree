@@ -6,6 +6,7 @@ import { h, clear, modal, toast, field, select, confirmDialog } from './ui.js';
 import { photoEditor } from './photo-editor.js';
 import { thankYou, forgetBlessings } from './blessings.js';
 import { claimGate } from './claim-gate.js';
+import { datesFields } from './occasions.js';
 
 // "Added and updated by": who added this person and who changed them since,
 // filled in from approved changes (not editable). Calls onShown when there is
@@ -137,31 +138,47 @@ export async function openPersonForm({ mode, person = null, relation = null, onS
   const visSelect = select('visibility', VIS, d.visibility || 'branch');
   // "Choose..." (not yet known) counts as living, as everywhere else.
   const detailsWarn = publicWarning(visSelect, () => form?.is_living?.value !== 'false', "this person's birth year, places, work, notes and story");
+  // Month and day of birth and death, and wedding dates (members only; edit only).
+  const dates = mode === 'edit' ? datesFields(person) : null;
+  const birthYearIn = textInput('birth_date', birthYear(d.birth_date), { placeholder: dates ? 'Year' : 'e.g. 1952 or c. 1890', inputmode: 'text', maxlength: 12, 'aria-label': 'Birth year' });
+  const deathYearIn = textInput('death_date', birthYear(d.death_date), { placeholder: dates ? 'Year' : 'e.g. 1987', maxlength: 12, 'aria-label': 'Death year' });
+  const birthYearF = field('Birth year', birthYearIn);
+  const birthPlaceF = field('Birth place', textInput('birth_place', d.birth_place));
+  const deathYearF = field('Death year', deathYearIn);
+  const deathPlaceF = field('Death place', textInput('death_place', d.death_place));
   const form = h('form.form', { novalidate: true },
     relation ? h('p.form-note', relation.siblingOf
       ? `Adding a brother or sister of ${fullName(fam.byId.get(relation.siblingOf))}, as a child of ${fullName(of)}.`
       : `Adding a ${relation.as} of ${fullName(of)}.`) : null,
-    h('fieldset', h('legend', 'Name'),
-      h('div.row2', field('Title', textInput('title', p.title, { placeholder: 'e.g. Bakhshi' })), field('Gender *', select('gender', GENDERS, p.gender && p.gender !== 'unknown' ? p.gender : ''))),
-      field('First name(s) *', textInput('given_name', p.given_name, { required: true })),
-      field('Last name at birth', textInput('surname', p.surname ?? (relation?.as === 'child' ? of.surname : '')),
-        'For a married woman, her maiden name: the family name she was born with.'),
-      field('Married last name / other names', textInput('other_names', p.other_names),
-        'Last name after marriage, only if it changed (usually for married women). Nicknames or other spellings can go here too, but put the married last name last: visitors who are not signed in see only that, never her maiden name.')),
-    relBox.length ? h('fieldset', h('legend', 'Relationship'), relBox) : null,
-    h('fieldset', h('legend', 'Life'),
-      field('Living? *', select('is_living', LIVING, livingVal)),
-      h('div.row2', field('Birth year', textInput('birth_date', birthYear(d.birth_date), { placeholder: 'e.g. 1952 or c. 1890', inputmode: 'text', maxlength: 12 })), field('Birth place', textInput('birth_place', d.birth_place))),
-      h('div.row2', field('Death year', textInput('death_date', birthYear(d.death_date), { placeholder: 'e.g. 1987', maxlength: 12 })), field('Death place', textInput('death_place', d.death_place))),
-      field('Profession', textInput('profession', d.profession)),
-      field('Notes / Story', textArea('notes', d.notes, 5), 'A memory or story about them, or anything else worth knowing. A story earns 5 blessings.')),
-    h('fieldset', h('legend', 'Sources and certainty'),
-      field('Sources', textArea('sources', d.sources, 2), 'Where this information came from: a person, a document, a record'),
-      mode === 'edit' ? historyList(person?.id) : null,
-      field("What's uncertain", textArea('uncertainty', d.uncertainty, 2), 'e.g. "Birth year is approximate"')),
-    h('fieldset', h('legend', 'Privacy'),
-      field('Who can see dates, places and notes', visSelect, 'The name always shows in the tree. New details start as Family branch only.'),
-      detailsWarn.note),
+    // Two columns on a computer (less scrolling, Sunil 10 Dec 2026); one on a phone.
+    h('div.form-cols',
+      h('div.form-col',
+        h('fieldset', h('legend', 'Name'),
+          h('div.row3n', field('Title', textInput('title', p.title, { placeholder: 'e.g. Bakhshi' })),
+            field('First name(s) *', textInput('given_name', p.given_name, { required: true })),
+            field('Last name at birth', textInput('surname', p.surname ?? (relation?.as === 'child' ? of.surname : '')))),
+          h('p.field-hint', 'Last name at birth: for a married woman, her maiden name.'),
+          h('div.row2', field('Gender *', select('gender', GENDERS, p.gender && p.gender !== 'unknown' ? p.gender : '')), field('Living? *', select('is_living', LIVING, livingVal))),
+          field('Married last name / other names', textInput('other_names', p.other_names),
+            'Only if it changed (usually for married women). Nicknames or other spellings can go here too, married last name last: visitors see only that, never her maiden name.')),
+        relBox.length ? h('fieldset', h('legend', 'Relationship'), relBox) : null,
+        h('fieldset', h('legend', 'Life'),
+          dates ? [
+            h('div.row2.date-place', dates.birth(birthYearIn), birthPlaceF),
+            dates.death ? h('div.row2.date-place', dates.death(deathYearIn), deathPlaceF) : h('div.row2', deathYearF, deathPlaceF),
+            dates.married, dates.privacy,
+          ] : [h('div.row2', birthYearF, birthPlaceF), h('div.row2', deathYearF, deathPlaceF)])),
+      h('div.form-col',
+        h('fieldset', h('legend', 'Work and story'),
+          field('Profession', textInput('profession', d.profession)),
+          field('Notes / Story', textArea('notes', d.notes, 5), 'A memory or story about them, or anything else worth knowing. A story earns 5 blessings.')),
+        h('fieldset', h('legend', 'Sources and certainty'),
+          field('Sources', textArea('sources', d.sources, 2), 'Where this information came from: a person, a document, a record'),
+          mode === 'edit' ? historyList(person?.id) : null,
+          field("What's uncertain", textArea('uncertainty', d.uncertainty, 2), 'e.g. "Birth year is approximate"')),
+        h('fieldset', h('legend', 'Privacy'),
+          field('Who can see dates, places and notes', visSelect, 'The name always shows in the tree. New details start as Family branch only.'),
+          detailsWarn.note))),
     h('div.form-actions',
       h('button.btn', { type: 'button', onclick: () => m.close() }, 'Cancel'),
       h('button.btn.primary', { type: 'submit' }, liveNow(mode, person, relation) ? 'Save' : 'Send for approval')));
@@ -220,6 +237,26 @@ export async function openPersonForm({ mode, person = null, relation = null, onS
       // Visibility always travels with detail edits, so the chosen privacy applies.
       if (Object.keys(dChanges).length) dChanges.visibility = newDetails.visibility;
       const changed = [...Object.keys(pChanges), ...Object.keys(dChanges).filter((k) => k !== 'visibility' || norm(d.visibility) !== newDetails.visibility)];
+      const datePlan = dates ? dates.plan() : { steps: [] };
+      if (datePlan.error) {
+        toast(datePlan.error, 'error');
+        btn.disabled = false;
+        return;
+      }
+      if (datePlan.steps.length) {
+        try {
+          await dates.save(datePlan);
+        } catch (err) {
+          toast(err.message || 'The birthday or anniversary could not be saved.', 'error');
+          btn.disabled = false;
+          return;
+        }
+        if (!changed.length) {
+          m.close();
+          toast('Saved.', 'ok');
+          return;
+        }
+      }
       if (!changed.length) {
         toast('Nothing was changed.');
         btn.disabled = false;

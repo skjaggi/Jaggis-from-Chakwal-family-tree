@@ -6,6 +6,7 @@ import { family } from './family.js';
 import { store } from './data.js';
 import { currentTheme, toggleTheme } from './theme.js';
 import { h } from './ui.js';
+import { openReminderEmails } from './occasions.js';
 
 export function navItems({ base = '', active = null, root = null, count = 0, onSignIn, onSignOut, onViewAs = null }) {
   const signed = store.signedIn;
@@ -21,6 +22,7 @@ export function navItems({ base = '', active = null, root = null, count = 0, onS
     help: () => tab('help', `${base}help.html`, 'Help'),
     dashboard: () => tab('dashboard', `${base}#/dashboard`, 'Dashboard'),
     ancestors: () => tab('ancestors', `${base}people/`, 'Ancestors', { title: 'Family members who have passed away, one page each' }),
+    related: () => tab('related', `${base}#/related`, 'How are we related?', { title: 'Pick any two people to see how they are related' }),
     export: () => tab('export', `${base}#/export`, 'Export (PDF or GEDCOM)', { title: 'Download the tree as a PDF or a GEDCOM file' }),
     review: () => (store.isAdmin || store.claimedId || count ? tab('review', `${base}#/review`, 'Review', {}, badge()) : null),
     mine: () => (signed ? tab('mine', `${base}#/mine`, 'My changes') : null),
@@ -32,12 +34,13 @@ export function navItems({ base = '', active = null, root = null, count = 0, onS
     book: () => (store.isSenior ? tab('book', `${base}#/book`, 'Book maker', { title: 'Make a printed family book from the tree' }) : null),
     ai: () => (store.isSenior && !store.preview ? tab('ai', `${base}#/ai`, 'Ask AI', { title: 'Ask questions about the family, and search the web about ancestors (pilot)' }) : null),
     viewas: () => (onViewAs && store.isRealSenior ? h('button.linkish.viewas-btn', { type: 'button', title: 'See the site as a family member sees it (a preview: nothing is saved)', onclick: onViewAs }, '👁 View as a member') : null),
+    reminders: () => (signed && store.profile && !store.preview && !store.viewAs && store.birthdaysReady ? h('button.linkish.reminders-menu', { type: 'button', title: 'Get birthdays and family milestones by email, every week or every month', onclick: openReminderEmails }, '📧 Reminder emails') : null),
     theme: () => themeButton(),
     signout: () => h('button.linkish', { type: 'button', onclick: onSignOut }, 'Sign out'),
   };
   const make = (keys) => keys.map((k) => items[k]()).filter(Boolean);
-  const more = ['dashboard', 'ancestors', 'export', ...(signed ? [] : ['theme'])];
-  const mine = ['mine', 'blessings', 'invite', 'storage', 'theme', 'signout'];
+  const more = ['dashboard', 'related', 'ancestors', 'export', ...(signed ? [] : ['theme'])];
+  const mine = ['mine', 'blessings', 'invite', 'reminders', 'storage', 'theme', 'signout'];
   const admin = ['members', 'book', 'ai', 'viewas'];
   const showAdmin = store.isAdmin || store.isRealAdmin;
   const wideOnly = (e) => { if (e) e.classList.add('wide-nav'); return e; };
