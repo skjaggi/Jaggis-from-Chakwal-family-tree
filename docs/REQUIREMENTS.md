@@ -29,6 +29,7 @@ The Jaggis of Chakwal family tree is a phone-friendly website where anyone can l
 
 | Release | Target | Status |
 |---|---|---|
+| 10 Dec 2026 | | **From the family product** (Sunil): How are we related?, life timeline, Dates that don't fit, Coming up (birthdays and anniversaries), exact dates beside the years in Edit (birthday, day of death, wedding date), reminder emails (`coming-up` function), two-column Edit form on computers, new-top timing fix. New tables `birthdays`, `death_days`, `anniversaries`, `reminder_emails` (script 2026-12-10-dates-and-reminders.sql). Help sections 4, 5, 9 and 12. |
 | Version 1 | Thanksgiving, 26 Nov 2026 | **Live** since 13 Nov 2026, at familytree.sjaggi.com since 14 Nov. Several items first planned for version 2 shipped early: branch admins, custom domain, source and uncertainty fields on screen, edit history. |
 | Version 2 | Early 2027 | Planned: linked documents (certificates, letters), GEDCOM import, "How are we related?" between any two people. |
 | Future | Later | Open sign-up so any family can start its own tree, self-hosting, App Store and Play Store apps, more languages, prize draws for Blessings. Planned as a separate product: see [PRODUCT-REQUIREMENTS.md](PRODUCT-REQUIREMENTS.md). |
@@ -123,7 +124,7 @@ From a person's card (or the pencil on any tree box): **Suggest an edit**, **Add
 | Married last name / other names | No | Married name, nicknames, other spellings (column `other_names`). Card shows "Also known as …". |
 | Gender | Yes | Male, Female, Other |
 | Living? | Yes | Living or Deceased |
-| Birth year and place | No | **Years only**, never full dates; approximate allowed ("c. 1925", "1930s"). Place is free text, e.g. "Chakwal, Punjab". |
+| Birth year and place | No | **Years** in the tree; an optional month and day can be added beside them, kept apart and seen by signed-in family only (8.19); approximate allowed ("c. 1925", "1930s"). Place is free text, e.g. "Chakwal, Punjab". |
 | Death year and place | No | Same rules |
 | Profession | No | Free text |
 | Notes / Story | No | Memories and stories ("stories = notes") |
@@ -169,12 +170,14 @@ Search by name, including partial names; spelling variants such as Parkash / Pra
 
 ### 8.3 Person card
 
-Photo, all visible details, "Also known as", parents, spouse(s), children and siblings (each tappable), Sources with "Added and updated by", pending changes (to their author), **In the Library** links about the person, and the action buttons at the top.
+Photo, all visible details, "Also known as", parents, spouse(s), children and siblings (each tappable), the **🔗 How are we related?** button (8.18), the **Life timeline** (8.18), the **🎂 Birthday** line with Add birthday / Change for signed-in members, and "Died on" when a day of death is known (8.19), Sources with "Added and updated by", pending changes (to their author), **In the Library** links about the person, and the action buttons at the top.
 
 ### 8.4 Dashboard
 
 - Numbers: people, generations, marriages, branches, photos, sources.
 - **Needs attention:** missing birth year, birthplace, parent, photo, source; **Not known if living** and **Gender not recorded** (names open the edit form directly); **Possible duplicates**: pairs with their parents, same gender and similar spelling only, placeholder names skipped; admin **Not a duplicate** removes a pair.
+- **Coming up** (8.19): birthdays and anniversaries this week (members only) and this year's round-number birthdays, anniversaries and remembrance years.
+- **Dates that don't fit** (mistake checker, 8.18): years that cannot all be right, ⚠ almost certainly a mistake or ? worth a check, each with links to the people.
 - People per branch, born by period, birthplaces, earliest ancestors, common first names.
 - **Open questions:** things the family is still finding out; any signed-in member can add one.
 - Admin only: Visits by family members, and the public visitor summary from GoatCounter.
@@ -334,6 +337,28 @@ Sunil (29 Nov 2026): a dashboard of the storage limits, visible only to him, eve
 - **Database:** `supabase/updates/2026-11-29-owner-storage.sql` (owner, report functions, warning email; rollback included) and `2026-11-29-owner-dashboard-key.sql` (the key and the keyed function; rollback included). Both add only.
 - **Tests:** `supabase/tests/site-owner-tests.sql`; `tests/browser/storage.cjs` (link for the owner only).
 
+### 8.18 How are we related?, life timeline and the mistake checker (10 Dec 2026)
+
+Built first on the family product (from the review of Geni) and brought here at Sunil's ask (10 Dec 2026: "let's move all changes to the jaggi site too"). The tree records only years, so all three work with years.
+
+- **How are we related?** (`#/related?a=&b=`, More menu, and **🔗 How are we related?** on every card; with a claimed box the card fills in the viewer as the first person). Any two people: one sentence each way ("X is Y's great-aunt" / "...great-niece"), the chain of people between them with each step (her mother, his daughter), the closest shared ancestor in gold, names open the card. Words: parent/child, brother/sister and half-, grand- and great-grand- to any depth, uncle/aunt and nephew/niece (great-), cousins with degree and removal, husband/wife, son/daughter-in-law, father/mother-in-law, brother/sister-in-law, stepson/stepdaughter; longer marriage chains say "connected through marriage" and show the path. Uses all parent links (adoptive and step too) and only what the viewer can see. Swap, Use me.
+- **Life timeline** on each card (open by default, folds away): born (with place), marriages (and divorce), children and grandchildren born, younger brothers and sisters born, parents, brothers and sisters, spouse and children who died during their life, death (with place); age at each event. Shown when there are two or more events.
+- **Dates that don't fit** on the Dashboard: ⚠ died before born, birth year in the future, child born before or the same year as a parent, born after the mother died or more than a year after the father died, married before birth or after death; ? lived past 110, marked living but over 105, parent under 13, mother over 55 or father over 80 at a birth, married under 16. One year either way is allowed because only years are kept. Adoptive, step and foster parents are skipped for the after-death and age checks.
+- Code: `site/js/kin.js` (logic), `site/js/related.js` (page, card button, timeline). Tests: `tests/kin.test.mjs`, `tests/browser/related.cjs` (with the made-up sample family in `tests/browser/fixtures/sample-family.json`, as are the Help pictures for these parts). Help sections 4 and 9. No database change.
+
+### 8.19 Coming up, exact dates and reminder emails (10 Dec 2026)
+
+Also from the family product (its 8.24), brought here at Sunil's ask the same day.
+
+- **Coming up** card at the top of the Dashboard: **🎂 Birthdays and anniversaries this week** (next 7 days, today first, age they turn when the birth year is known; living people and living couples still together only; 29 February shows on 28 February in other years; signed-in family only), and **This year**: living people turning 18, 21, 25, 30, 40, 50, 60, 65, 70, 75, 80, 85, 90, 95 or 100 and over; wedding anniversaries 10, 20, 25, 30, 40, 50, 60, 65, 70, 75; remembrance (100, 125, 150 years since birth; 10, 25, 50, 75 years since death). From November, next year's list too. Names open the card; everyone sees this part from the years they can see.
+- **Exact dates next to the years** in Edit's Life section: **Birth date** and **Death date** each show year, month and day on one line, and **Married to <spouse>: wedding date** (year, month, day) for each marriage (married, widowed, divorced or separated; not partners). Can be added for people who have died (family history). Month and day are saved straight away with the form (not sent for approval). Any signed-in member adds them; whoever added a date, the person's (or either partner's) branch admin, or the admin changes or removes it. The marriage year is part of the tree: only the admin or a branch admin of either partner changes it (`set_marriage_year()`). The card shows **🎂 Birthday** (Add birthday / Change), "Died on", and the wedding day next to the spouse ("m. 12 December 2008").
+- **Privacy:** month and day live in their own tables, `birthdays`, `death_days`, `anniversaries`, seen by signed-in family members only, never visitors, the Ancestors pages, the PDF or the GEDCOM file.
+- **Wider Add / Edit form on a computer:** from 900 px wide the form is up to 1080 px and two columns (Name and Life left; Work and story, Sources and certainty, Privacy right), short month names, slightly smaller fields. Phones keep one column.
+- **Reminder emails:** **My account › 📧 Reminder emails** (also **📧 Get these by email** on the Coming up card): **Every Monday**, **On the 1st of each month** or **No emails** (the default), with **Show me a sample**. Sent about 7 a.m. Arizona time by the `coming-up` function (daily pg_cron job `coming-up-emails`, key `reminders_key`) from the site's Gmail sender as "Jaggi family tree", to the member's sign-in email; none when nothing is coming up; removed members get nothing. Each email has **Stop these emails** (`?stop-reminders=<token>`, works without signing in) and a List-Unsubscribe header. Only what that member could see on the site is used (`visible_people_for()`). Once on, the Coming up card says **✅ You get these by email every Monday** with **Change** and **🔕 Turn off emails**. Table `reminder_emails`: each member sees and changes only their own row.
+- **Database:** `supabase/updates/2026-12-10-dates-and-reminders.sql` (+ rollback), after deploying `coming-up` (verify_jwt off). Until it is run, exact dates and reminder emails stay hidden and the rest works. Tests: `supabase/tests/birthday-tests.sql`, `anniversary-tests.sql`, `tests/coming-up.test.mjs`.
+- Also fixed: after adding a parent above the top person, the tree always moves to the new top (a timing bug).
+- Not built: text messages or WhatsApp; memories and comments on a person.
+
 ## 9. Hosting and technical requirements
 
 | Part | Service | Cost |
@@ -390,6 +415,7 @@ Sunil (29 Nov 2026): a dashboard of the storage limits, visible only to him, eve
 | 29 Nov 2026 | Sunil: family members can upload documents (PDF family stories) to the Library, with admin approval; on this site first, then the family product. |
 | 7 Dec 2026 | Sunil: AI web research ("Find more with AI") also for living family members, after a short pop-up note that the search uses details already in the tree; no permission step. Other living relatives are still never sent. |
 | 6 Dec 2026 | Sunil: a new **Senior Admin** role above Admin, on this site only, for Sunil and Suraj (more allowed); Sunil stays site owner. Only Senior Admins make or remove admins and use Book maker, Ask AI and View as a member. Admins keep everything else: the whole tree with no approval, removals, Members and the full Review page (approve anything waiting). Everyone can still invite; branch admins still come from the box they claim; shared book links work for anyone with the link. |
+| 10 Dec 2026 | Sunil: bring the family product's new features to this site too: How are we related?, life timeline, Dates that don't fit, Coming up, exact dates (birthday, day of death, wedding date) for living and deceased, reminder emails, and the wider two-column Edit form. |
 | 30 Nov 2026 | Sunil (from the product's Cooper test): married-in husbands and wives in Start tree from (starting from the couple); the father's line first when both parents are equal; the tree follows a new top. |
 
 ## 11. Open questions

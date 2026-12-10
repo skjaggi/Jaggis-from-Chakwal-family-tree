@@ -7,6 +7,8 @@ import { personAi } from './ai.js';
 import { config } from './config.js';
 import { fullName, shortName, KIND_LABEL, relationHint, birthYear } from './model.js';
 import { h, clear, initials, toast, confirmDialog } from './ui.js';
+import { lifeTimeline, relatedButton } from './related.js';
+import { birthdayRow, dayMonth } from './occasions.js';
 import { historyList, openPersonForm, openPhotoForm, removePhoto, openLinkForm, requestRemoveLink, requestDelete } from './forms.js';
 
 export function renderPanel(container, id, { onSelect, onRoot, onClose, onSignIn }) {
@@ -138,6 +140,7 @@ export function renderPanel(container, id, { onSelect, onRoot, onClose, onSignIn
           : null),
     pendingBox,
     detailRows.length ? h('dl.details', detailRows) : null,
+    birthdayRow(p),
     hiddenNote,
     d?.uncertainty ? h('div.uncertain', h('strong', 'Uncertain: '), d.uncertainty) : null,
     d?.notes ? h('section.notes-box', h('h3', 'Notes / Story'), h('div.notes', d.notes)) : null,
@@ -150,14 +153,16 @@ export function renderPanel(container, id, { onSelect, onRoot, onClose, onSignIn
           removeBtn('parent_child', link, q))))) : null,
       spouses.length ? h('section', h('h3', spouses.length > 1 ? 'Spouses' : 'Spouse'), h('ul', spouses.map(({ person: q, union: u }) =>
         h('li', h('button.link', { type: 'button', onclick: () => onSelect(q.id) }, fullName(q)),
-          h('span.muted', ` ${[u.status !== 'married' ? u.status : '', u.start_date ? `m. ${u.start_date}` : '', u.end_date ? `until ${u.end_date}` : ''].filter(Boolean).join(', ')}`),
+          h('span.muted', ` ${[u.status !== 'married' ? u.status : '', u.start_date || store.anniversaries.get(u.id) ? `m. ${[store.anniversaries.get(u.id) ? dayMonth(store.anniversaries.get(u.id)) : '', u.start_date || ''].filter(Boolean).join(' ')}` : '', u.end_date ? `until ${u.end_date}` : ''].filter(Boolean).join(', ')}`),
           removeBtn('union', u, q))))) : null,
       children.length ? h('section', h('h3', `Children (${children.length})`), h('ul', children.map(({ person: q, link }) =>
         h('li', h('button.link', { type: 'button', onclick: () => onSelect(q.id) }, fullName(q)),
           link.kind !== 'biological' ? h('span.muted', ` (${KIND_LABEL[link.kind]})`) : null,
           link.confidence === 'uncertain' ? h('span.muted', ' (not confirmed)') : null,
           removeBtn('parent_child', link, q))))) : null,
-      siblings.length ? h('section', h('h3', `Siblings (${siblings.length})`), h('ul', siblings.map((q) => personLink(q)))) : null),
+      siblings.length ? h('section', h('h3', `Siblings (${siblings.length})`), h('ul', siblings.map((q) => personLink(q)))) : null,
+      h('p.related-row', relatedButton(id))),
+    lifeTimeline(id, onSelect),
 
     sourcesBox,
     personLibrary(id),

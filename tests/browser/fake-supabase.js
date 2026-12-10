@@ -1,14 +1,16 @@
 // In-browser fake of the parts of supabase-js the app uses (test only).
-const seed = await (await fetch('/data/seed.json')).json();
+// window.__FAKE_SEED__ picks another sample family (e.g. '/data/sample-family.json', the made-up Harpers).
+const seed = await (await fetch(window.__FAKE_SEED__ || '/data/seed.json')).json();
 const ADMIN = !['member', 'owner'].includes(window.__FAKE_ROLE__);
-const SUNIL = seed.people.find(p => p.given_name === 'Sunil Kumar').id;
+// The signed-in tester's own box (window.__FAKE_ME__ = a given name in the seed).
+const SUNIL = seed.people.find(p => p.given_name === (window.__FAKE_ME__ || 'Sunil Kumar')).id;
 const uid = 'u-1';
 // The one-time Blessings welcome would cover the page in every test; skip it unless a test asks for it.
 if (!window.__FAKE_INTRO__) try { localStorage.setItem('blessings-intro-seen:' + uid, '1'); } catch {}
 const db = {
   people: seed.people, person_details: seed.person_details, parent_child: seed.parent_child, unions: seed.unions,
   profiles: [{ id: uid, email: 'me@example.com', display_name: window.__FAKE_NAME__ || 'Tester', role: ADMIN ? 'admin' : 'member', person_id: window.__FAKE_UNLINKED__ ? null : SUNIL, claimed_person_id: window.__FAKE_ROLE__ === 'owner' || window.__FAKE_CLAIMED__ ? SUNIL : null, created_at: new Date().toISOString() }],
-  invites: [], change_requests: [], research_questions: [], not_duplicates: [], page_views: [], removed_members: [], library_links: [], book_drafts: [], book_shares: window.__FAKE_SHARES__ || [],
+  invites: [], change_requests: [], research_questions: [], not_duplicates: [], page_views: [], removed_members: [], library_links: [], birthdays: window.__FAKE_NO_BIRTHDAYS__ ? undefined : window.__FAKE_BIRTHDAYS__ || [], reminder_emails: window.__FAKE_NO_BIRTHDAYS__ ? undefined : [], anniversaries: window.__FAKE_NO_BIRTHDAYS__ ? undefined : window.__FAKE_ANNIVERSARIES__ || [], death_days: window.__FAKE_NO_BIRTHDAYS__ ? undefined : [], book_drafts: [], book_shares: window.__FAKE_SHARES__ || [],
   ai_settings: [{ id: 1, daily_cap_usd: 2, model: 'claude-haiku-5-5', research_model: 'claude-haiku-5-5' }], ai_usage: [], ai_findings: [],
 };
 // Sample Library links (window.__FAKE_LIBRARY__): approved ones, plus one suggestion waiting.
@@ -149,6 +151,11 @@ export function createClient() {
           systems: { stats: [{ name: 'Android', count: 70 }, { name: 'iOS', count: 40 }, { name: 'Windows', count: 32 }] },
           sizes: { stats: [{ name: 'Phones', count: 100 }, { name: 'Computer monitors', count: 42 }] } }, error: null };
       }
+      if (name === 'coming-up') {
+        if (body.stop) { const had = db.reminder_emails.length; db.reminder_emails = []; return { data: { stopped: had > 0 }, error: null }; }
+        const s = window.__FAKE_COMING_UP__ || {};
+        return { data: { subject: body.preview === 'monthly' ? 'Coming up in December in the Jaggi family' : 'Coming up this week in the Jaggi family', html: s[body.preview] || '<p>Sample</p>', empty: false }, error: null };
+      }
       if (name === 'link-preview') {
         // A news page with a preview picture; any other page has none.
         return { data: /example\.com\/news|1353858/.test(body.url) ? { image: 'https://example.com/pictures/old-chakwal.jpg', title: 'Old Chakwal remembered (sample article)' } : { image: null, title: null }, error: null };
@@ -175,6 +182,12 @@ export function createClient() {
       // Marriage dates and adoption labels: visitors only get them for people who have passed away.
       const dead = (id) => db.people.find((p) => p.id === id)?.is_living === false;
       const anon = window.__FAKE_ROLE__ === 'anon';
+      if (name === 'set_marriage_year') {
+        const u = db.unions.find((x) => x.id === args.u);
+        if (!u) return { data: null, error: { message: 'That marriage is no longer in the tree' } };
+        u.start_date = args.yr || null;
+        return { data: null, error: null };
+      }
       if (name === 'public_names') return { data: db.people.map((p) => {
         const married = p.gender !== 'male' && db.unions.some((u) => u.partner_a === p.id || u.partner_b === p.id);
         if (!married) return { id: p.id, surname: p.surname, other_names: p.other_names };

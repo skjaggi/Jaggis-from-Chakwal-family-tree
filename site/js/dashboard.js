@@ -9,6 +9,8 @@ import { fullName, shortName, birthYear, skeleton, lifeLine } from './model.js';
 import { branchesOf, BRANCH_GEN } from './branches.js';
 import { h, clear, toast, field, formatWhen, confirmDialog } from './ui.js';
 import { personPicker } from './forms.js';
+import { dateChecks } from './kin.js';
+import { comingUpCard } from './occasions.js';
 
 
 function yearNum(v) {
@@ -201,6 +203,23 @@ function branchChart(branches, earlier) {
   const rows = [...branches.map((b) => ({ label: fullName(b.person, { title: false }), count: b.count, href: personHref(b.person.id), slot: b.slot })),
     ...(earlier ? [{ label: 'Generations 1–3', count: earlier, slot: 'gold' }] : [])];
   return barChart(rows, 'People per branch', { colour: (r) => (r.slot === 'gold' ? 'var(--gold)' : `var(--branch-${r.slot})`) });
+}
+
+// ---------------------------------------------------------------- mistake checker
+// Years that cannot all be right (site/js/kin.js dateChecks): someone born
+// after their mother died, before their parent, married at 9, and so on.
+function mistakesCard(fam) {
+  const list = dateChecks(fam);
+  const errors = list.filter((x) => x.level === 'error').length;
+  const people = (ids) => ids.map((id, i) => [i ? ' · ' : '', h('a', { href: personHref(id) }, shortName(fam.byId.get(id)))]);
+  return h('section.dash-card.mistakes-card', { id: 'mistakes' }, h('h2', `Dates that don't fit${list.length ? ` (${list.length})` : ''}`),
+    list.length
+      ? [h('p.muted.small', `The tree checks the years for things that can't be right, or that are worth a second look. ${errors ? `${errors} ${errors === 1 ? 'is' : 'are'} almost certainly a mistake (⚠). ` : ''}Tap a name to open the card and correct the year. If a "check" (?) is right, you can leave it.`),
+        h('ul.mistakes', list.map((x) => h('li', { class: x.level },
+          h('span.mistake-icon', { title: x.level === 'error' ? 'Almost certainly a mistake' : 'Worth checking', 'aria-label': x.level === 'error' ? 'Mistake' : 'Check' }, x.level === 'error' ? '⚠' : '?'),
+          h('div', h('div', x.text), h('div.small', 'Open: ', people(x.people))))))]
+      : h('p', '✓ No problems found in the years recorded. The tree checks things like a child born before a parent, a birth after a mother died, or a marriage at a very young age.'),
+    store.isAdmin ? null : h('p.muted.small', 'Only the years you are allowed to see are checked.'));
 }
 
 // ---------------------------------------------------------------- visits
@@ -508,12 +527,14 @@ export async function renderDashboard(container) {
     h('h1', 'Family dashboard'),
     h('p.muted', 'The tree at a glance. Tap a row to see who it is about, then tap a name to open their card.'),
     tiles,
+    comingUpCard(),
     store.isAdmin ? await visitsSection() : null,
     store.isAdmin ? await publicVisitorsSection() : null,
     h('div.dash-grid',
       h('section.dash-card', h('h2', 'Needs attention'),
         attention,
         store.isAdmin ? null : h('p.muted.small', 'Dates, places and sources count only the people whose details you can see.')),
+      mistakesCard(fam),
       h('section.dash-card', h('h2', 'People per branch'),
         h('p.muted.small', `Everyone descended from each generation-${BRANCH_GEN} ancestor, with their spouses. Each branch's colour is also the top edge of its cards in the tree.`),
         branchChart(s.branches, s.earlier)),
