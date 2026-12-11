@@ -356,6 +356,10 @@ body[data-view="book"] .page { max-width: 1280px; }
 .pt-couple .pt-node { width: calc(var(--node) * 1.0); }
 .pt-couple .pt-name { white-space: normal; overflow-wrap: normal; word-break: normal; }
 .pt-couple .pt-ph { position: relative; z-index: 1; }
+/* Couple names always sit on top, and in the snapshot style they go just under
+   the small tilted frame instead of over its edge, so they can always be read. */
+.pt-couple .pt-name { position: relative; z-index: 2; }
+.pt-snapshot .pt-couple .pt-name { margin-top: calc(var(--node) * 0.04); }
 .pt-couple::before { content: ""; position: absolute; left: 25%; right: 25%; top: calc(var(--node) * 0.31); height: var(--pt-lw); background: var(--pt-line); }
 .pt-arch .pt-couple::before { top: calc(var(--node) * 0.39); }
 
