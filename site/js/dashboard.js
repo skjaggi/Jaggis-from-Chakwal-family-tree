@@ -3,12 +3,12 @@
 // follows the same privacy rules as the rest of the site.
 import { config } from './config.js';
 import {
-  store, pendingCount, listProfiles, listInvites, listViews, visitorStats, sendWeeklySummary, listQuestions, addQuestion, listNotDuplicates, markNotDuplicate, updateQuestion, deleteQuestion, personLabel,
+  store, submitChange, pendingCount, listProfiles, listInvites, listViews, visitorStats, sendWeeklySummary, listQuestions, addQuestion, listNotDuplicates, markNotDuplicate, updateQuestion, deleteQuestion, personLabel,
 } from './data.js';
 import { fullName, shortName, birthYear, skeleton, lifeLine } from './model.js';
 import { branchesOf, BRANCH_GEN } from './branches.js';
 import { h, clear, toast, field, formatWhen, confirmDialog } from './ui.js';
-import { personPicker } from './forms.js';
+import { personPicker, oneParentChildren } from './forms.js';
 import { dateChecks } from './kin.js';
 import { comingUpCard } from './occasions.js';
 
@@ -48,6 +48,12 @@ export function computeStats(fam) {
   const noPhoto = people.filter((p) => !p.photo_path);
 
   const dupes = findDuplicatePairs(fam, people);
+  // Children linked to only one parent although that parent is married
+  // (Sunil, 11 Dec 2026): usually a husband or wife added after the children.
+  const oneParent = people.flatMap((par) => {
+    const partners = fam.spouses(par.id).map((x) => x.person).filter(Boolean);
+    return partners.length ? oneParentChildren(fam, par.id).map((child) => ({ child, parent: par, partners })) : [];
+  });
 
   const br = branchesOf(fam);
 
@@ -97,6 +103,7 @@ export function computeStats(fam) {
       { key: 'no-gender', label: 'Gender not recorded', list: noGender, where: 'details', edit: true },
       { key: 'missing-parent', label: 'No parent in the tree', list: missingParent, where: 'relationships' },
       { key: 'uncertain-parent', label: 'Parent not confirmed', list: uncertainParent, where: 'relationships' },
+      { key: 'one-parent', label: 'Only one parent linked, but that parent is married', list: oneParent, oneParent: true, where: 'relationships' },
       { key: 'possible-dupes', label: 'Possible duplicates (similar names)', list: dupes, pairs: true, where: 'people' },
       { key: 'no-sources', label: 'No sources noted', list: noSources, where: 'sources' },
       { key: 'no-photo', label: 'No photo', list: noPhoto, where: 'photos' },
@@ -173,6 +180,25 @@ function pairList(pairs, fam, refresh) {
         refresh();
       } catch (err) { e.target.disabled = false; toast(err.message, 'error'); }
     } }, 'Not a duplicate') : null)));
+}
+
+// Each child linked to one parent, with a button per husband or wife of that
+// parent to link them too (same kind as the first link). Members' links go to
+// the admin for approval like any other change.
+function oneParentList(items, fam, refresh) {
+  return [h('p.muted.small', 'Each child below is linked to one parent only, although that parent is married. This usually happens when the husband or wife was added after the children. Tap the button to make them a parent too, or leave it if they are a stepparent.'),
+    h('ul.one-parent', items.map(({ child, parent, partners }) => h('li',
+      h('div', h('a', { href: personHref(child.id) }, fullName(child)), h('span.muted', ` · child of ${shortName(parent)}`)),
+      store.signedIn ? h('div.one-parent-btns', partners.map((sp) => h('button.btn.small', { type: 'button', onclick: async (e) => {
+        e.target.disabled = true;
+        const first = fam.parentLinks(child.id).find((l) => l.parent_id === parent.id);
+        try {
+          const r = await submitChange('add_link', { type: 'parent_child', parent_id: sp.id, child_id: child.id, kind: first?.kind || 'biological', confidence: first?.confidence || 'confirmed' },
+            { target: child.id, summary: `Link ${shortName(sp)} as parent of ${shortName(child)}` });
+          toast(r.applied ? `${shortName(sp)} is now a parent of ${shortName(child)}.` : 'Sent to the admin for approval.');
+          refresh();
+        } catch (err) { e.target.disabled = false; toast(err.message, 'error'); }
+      } }, `Add ${shortName(sp)} as parent`))) : null)))];
 }
 
 function tile(value, label, sub) {
@@ -514,7 +540,8 @@ export async function renderDashboard(container) {
       const names = h('tr.names-row', { hidden: true }, h('td', { colspan: 3 }, a.pairs
         ? [h('p.muted.small', 'Each line is a pair whose names are spelled alike. If they are really two different people, an admin can tap "Not a duplicate".'),
           pairList(a.list, fam, () => renderDashboard(container).then(() => reopen(container, a.key)))]
-        : peopleList(a.list, { edit: a.edit })));
+        : a.oneParent ? oneParentList(a.list, fam, () => renderDashboard(container).then(() => reopen(container, a.key)))
+          : peopleList(a.list, { edit: a.edit })));
       const toggle = h('button.linkish.row-toggle', { type: 'button', 'aria-expanded': 'false', onclick: () => {
         names.hidden = !names.hidden;
         toggle.setAttribute('aria-expanded', String(!names.hidden));

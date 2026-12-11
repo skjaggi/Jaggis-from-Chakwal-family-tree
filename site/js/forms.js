@@ -96,6 +96,13 @@ function textArea(name, value, rows = 3) {
   return h('textarea', { name, rows, value: value ?? '' });
 }
 
+// Children linked to this person and to nobody else: a husband or wife added
+// later is offered as their other parent.
+export function oneParentChildren(fam, id) {
+  return fam.childLinks(id).map((l) => fam.byId.get(l.child_id))
+    .filter((c) => c && fam.parentLinks(c.id).length === 1);
+}
+
 // mode 'add' needs relation {as: 'child'|'spouse'|'parent'|'sibling', of: personId}.
 // onSaved({ applied, result }) runs after a successful save or send.
 export async function openPersonForm({ mode, person = null, relation = null, onSaved = null }) {
@@ -132,6 +139,16 @@ export async function openPersonForm({ mode, person = null, relation = null, onS
   } else if (relation?.as === 'spouse') {
     relBox.push(field('Status', select('status', STATUSES, 'married')),
       h('div.row2', field('Marriage date', textInput('start_date', '')), field('End date', textInput('end_date', '', { placeholder: 'if divorced or widowed' }))));
+    // A husband or wife added after the children (Sunil, 11 Dec 2026): offer
+    // the children who have only this one parent, all ticked, so the new
+    // husband or wife becomes their parent too. Untick a stepchild.
+    const kids = oneParentChildren(fam, of.id);
+    if (kids.length) {
+      relBox.push(h('div.field.also-children',
+        h('span.field-label', 'Also a parent of'),
+        h('span.field-hint', `${shortName(of)}'s children who have no other parent in the tree yet. Untick anyone from an earlier marriage (a stepchild).`),
+        kids.map((c) => h('label.check', h('input', { type: 'checkbox', name: 'also_child', value: c.id, checked: true }), ' ', fullName(c)))));
+    }
   }
 
   // New details always start as Family branch only (Sunil, Nov 17); people can choose Public.
@@ -226,6 +243,20 @@ export async function openPersonForm({ mode, person = null, relation = null, onS
       const name = [newPerson.given_name, newPerson.surname].filter(Boolean).join(' ');
       const r = await send('add_person', { person: newPerson, details: newDetails, link },
         { target: relation.of, summary: `Add ${name} as ${relation.as} of ${shortName(of)}` }, m.close);
+      // A new husband or wife: link them to the children left ticked, with
+      // the same kind as the children's link to the first parent.
+      if (relation.as === 'spouse' && r?.applied && typeof r.result === 'string') {
+        const sid = r.result;
+        let linked = 0;
+        for (const cid of fd.getAll('also_child')) {
+          const c = fam.byId.get(cid);
+          const first = fam.parentLinks(cid).find((l) => l.parent_id === relation.of);
+          if (!c) continue;
+          await submitChange('add_link', { type: 'parent_child', parent_id: sid, child_id: cid, kind: first?.kind || 'biological', confidence: first?.confidence || 'confirmed' },
+            { target: cid, summary: `Link ${name} as parent of ${shortName(c)}` }).then(() => linked++).catch((e) => console.warn('child link', e));
+        }
+        if (linked) store.emit();
+      }
       if (r) onSaved?.(r);
     } else {
       // Send only what changed.

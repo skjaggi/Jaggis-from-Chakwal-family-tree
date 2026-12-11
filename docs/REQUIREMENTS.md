@@ -97,6 +97,7 @@ From a person's card (or the pencil on any tree box): **Suggest an edit**, **Add
 ### 5.4 Forms
 
 - Save stays pinned at the bottom of the form while scrolling. Closing with ✕ after a change asks "Save your changes?" (Keep editing, Discard changes, Save). Save errors show inside the form.
+- **Add spouse: "Also a parent of"** (Sunil, 11 Dec 2026, from the family product): a husband or wife added after the children left 20 children of 10 couples linked to one parent (fixed once by `supabase/updates/2026-12-11-link-second-parents.sql`, run by Sunil 11 Dec 2026: 20 links, same kind as the first link, adopted included). When the person already has children linked to them and to nobody else, the Add spouse form lists them, all ticked; untick a stepchild. After saving, each ticked child is linked to the new husband or wife with the same kind and certainty as their first link (only when the new person is saved straight away). `oneParentChildren()` in site/js/forms.js; test `tests/browser/spouse-children.cjs`.
 - **Gender** and **Living?** are required ("Choose..." until picked). Records saved before this rule may still be blank; the Dashboard lists them.
 - After saving, a message says how many blessings the change earned or will earn.
 
@@ -175,7 +176,7 @@ Photo, all visible details, "Also known as", parents, spouse(s), children and si
 ### 8.4 Dashboard
 
 - Numbers: people, generations, marriages, branches, photos, sources.
-- **Needs attention:** missing birth year, birthplace, parent, photo, source; **Not known if living** and **Gender not recorded** (names open the edit form directly); **Possible duplicates**: pairs with their parents, same gender and similar spelling only, placeholder names skipped; admin **Not a duplicate** removes a pair.
+- **Needs attention:** missing birth year, birthplace, parent, photo, source; **Not known if living** and **Gender not recorded** (names open the edit form directly); **Possible duplicates**: pairs with their parents, same gender and similar spelling only, placeholder names skipped; admin **Not a duplicate** removes a pair. **Only one parent linked, but that parent is married** (11 Dec 2026): each such child with a button **Add <husband or wife> as parent** per partner of that parent (same kind and certainty; links by anyone but the admin go for approval).
 - **Coming up** (8.19): birthdays and anniversaries this week (members only) and this year's round-number birthdays, anniversaries and remembrance years.
 - **Dates that don't fit** (mistake checker, 8.18): years that cannot all be right, ⚠ almost certainly a mistake or ? worth a check, each with links to the people.
 - People per branch, born by period, birthplaces, earliest ancestors, common first names.
@@ -433,6 +434,7 @@ Newest first. Each feature pull request adds a line.
 
 | Date | Pull request | Change |
 |---|---|---|
+| 11 Dec 2026 | | **Second parent when a husband or wife is added later** (5.4, 8.4, from the family product): Add spouse offers "Also a parent of"; Dashboard row "Only one parent linked, but that parent is married" with Add-as-parent buttons. Data fix `2026-12-11-link-second-parents.sql` (run by Sunil, 20 children linked; rollback included). Help 5 and 9. |
 | 11 Dec 2026 | | **GEDCOM from one person down** (8.5, from the family product): Export page choice "One person and everyone below them" with a Start from list and an in-laws tick box; **⬇ Family file from here** on person cards. Help section 9. No database change. |
 | 7 Dec 2026 | | **Find more with AI for living family members** (Sunil). The button is on every card; for someone living a short note pops up first (Continue / Cancel). Only that person's own details are sent, plus relatives who have passed away. Help section 11. Edge function `research-person` redeployed; no database change. |
 | 7 Dec 2026 | | **Find more with AI goes deeper** (Sunil): 10 searches instead of 5, reads up to 5 pages in full, looks at public social media and professional pages for living people, and counts name plus matching work as a strong match. |
