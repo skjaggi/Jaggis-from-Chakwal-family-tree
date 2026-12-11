@@ -5,8 +5,40 @@ import { config } from './config.js';
 import { family } from './family.js';
 import { birthYear } from './model.js';
 
-export function buildGedcom() {
-  const fam = store.fam;
+// Who goes in a file that starts from one person: that person, everyone below
+// them (children, grandchildren and so on), and the husbands and wives of all
+// of them. With inLaws, the parents of those husbands and wives come too, so
+// the file shows where they came from. The people above the starting person
+// are left out.
+export function peopleFrom(fam, fromId, { inLaws = false } = {}) {
+  const keep = new Set();
+  const line = [];
+  const walk = (id) => {
+    if (keep.has(id) || !fam.byId.has(id)) return;
+    keep.add(id);
+    line.push(id);
+    for (const l of fam.childLinks(id)) walk(l.child_id);
+  };
+  walk(fromId);
+  const partners = [];
+  for (const id of line) {
+    // Husbands and wives, and a child's other parent with no marriage recorded.
+    const others = [...fam.spouses(id).map((x) => x.person),
+      ...fam.childLinks(id).flatMap((l) => fam.parentLinks(l.child_id).map((x) => fam.byId.get(x.parent_id)))];
+    for (const s of others) {
+      if (s && !keep.has(s.id)) { keep.add(s.id); partners.push(s.id); }
+    }
+  }
+  if (inLaws) {
+    for (const id of partners) for (const l of fam.parentLinks(id)) keep.add(l.parent_id);
+  }
+  return keep;
+}
+
+// buildGedcom(): the whole tree. buildGedcom({ fromId }): only peopleFrom().
+export function buildGedcom({ fromId = null, inLaws = false } = {}) {
+  const full = store.fam;
+  const fam = fromId ? subFamily(full, peopleFrom(full, fromId, { inLaws })) : full;
   const lines = [];
   const L = (level, tag, value) => {
     const v = value === undefined || value === null ? '' : String(value).replace(/\r?\n/g, ' ');
@@ -118,11 +150,31 @@ export function buildGedcom() {
   return lines.join('\r\n') + '\r\n';
 }
 
-export function downloadGedcom() {
-  const blob = new Blob([buildGedcom()], { type: 'text/plain;charset=utf-8' });
+// The same family, cut down to the people in keep: links to anyone outside
+// are dropped, so the starting person has no parents in the file.
+function subFamily(fam, keep) {
+  const byId = new Map([...fam.byId].filter(([id]) => keep.has(id)));
+  return {
+    ...fam,
+    byId,
+    unionsOf: (id) => fam.unionsOf(id).filter((u) => keep.has(u.partner_a) && keep.has(u.partner_b)),
+    parentLinks: (id) => fam.parentLinks(id).filter((l) => keep.has(l.parent_id)),
+    primaryParentLink: (id) => {
+      const l = fam.primaryParentLink(id);
+      return l && keep.has(l.parent_id) ? l : fam.parentLinks(id).find((x) => keep.has(x.parent_id)) || null;
+    },
+  };
+}
+
+const safeName = (s) => String(s || '').normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-');
+
+export function downloadGedcom(opts = {}) {
+  const blob = new Blob([buildGedcom(opts)], { type: 'text/plain;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `${family.fileName}-${new Date().toISOString().slice(0, 10)}.ged`;
+  const p = opts.fromId && store.fam.byId.get(opts.fromId);
+  const part = p ? `-from-${safeName([p.given_name, p.surname].filter(Boolean).join(' '))}` : '';
+  a.download = `${family.fileName}${part}-${new Date().toISOString().slice(0, 10)}.ged`;
   document.body.append(a);
   a.click();
   a.remove();

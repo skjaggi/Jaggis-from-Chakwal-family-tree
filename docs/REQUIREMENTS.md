@@ -186,6 +186,7 @@ Photo, all visible details, "Also known as", parents, spouse(s), children and si
 
 - **Make the PDF:** a family book printed or saved as PDF: cover page with the full Jaggis of Chakwal logo, the tree as an indented chart, and a page per person with years, places and photo. Every page has a small logo header and the copyright footer with the Quantum Nexus mark.
 - **.ged** (GEDCOM) file for Ancestry, FamilySearch, MyHeritage and other programs.
+- **One person and everyone below them** (Sunil, 11 Dec 2026, from the family product). The GEDCOM card has two choices: **The whole tree** (the default) or **One person and everyone below them** with a **Start from** list of everyone (name, years, "child of …") and a tick box **Also include the parents of husbands and wives**. The file then has that person, all their descendants (every child link, adopted and step included), and the husbands and wives of all of them (also a child's other parent with no marriage recorded); with the tick box, those husbands' and wives' parents too. Everyone else is left out, and links to them are dropped, so the starting person has no parents in the file. A line shows how many people will be in the file. The file is named `<site>-from-<First-Last>-<date>.ged`. Each person card with children has **⬇ Family file from here**, which opens `#/export?from=<id>` with that person picked. Same privacy as the whole-tree file. Code: `peopleFrom()` and `buildGedcom({ fromId, inLaws })` in `site/js/gedcom.js`; test `tests/browser/ged-from.cjs`.
 - Both include only what the viewer is allowed to see.
 
 ### 8.6 Blessings and badges
@@ -432,6 +433,7 @@ Newest first. Each feature pull request adds a line.
 
 | Date | Pull request | Change |
 |---|---|---|
+| 11 Dec 2026 | | **GEDCOM from one person down** (8.5, from the family product): Export page choice "One person and everyone below them" with a Start from list and an in-laws tick box; **⬇ Family file from here** on person cards. Help section 9. No database change. |
 | 7 Dec 2026 | | **Find more with AI for living family members** (Sunil). The button is on every card; for someone living a short note pops up first (Continue / Cancel). Only that person's own details are sent, plus relatives who have passed away. Help section 11. Edge function `research-person` redeployed; no database change. |
 | 7 Dec 2026 | | **Find more with AI goes deeper** (Sunil): 10 searches instead of 5, reads up to 5 pages in full, looks at public social media and professional pages for living people, and counts name plus matching work as a strong match. |
 | 6 Dec 2026 | | **Senior Admin** role above Admin (Sunil). Only Senior Admins make or remove admins (Members page, invites) and see Book maker, Ask AI and 👁 View as a member; admins keep Members, Review and the whole tree. The site owner makes or removes Senior Admins on the Members page and is always one. Enforced in the database. Help sections 4 and 11. Database script 2026-12-06-senior-admins.sql (rollback included); edge functions `ask-tree` and `research-person` redeployed. |

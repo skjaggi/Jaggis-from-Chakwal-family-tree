@@ -18,7 +18,7 @@ fi
 (cd ../../site && python3 -m http.server 8765 >/dev/null 2>&1) & SERVER=$!
 trap 'kill $SERVER' EXIT
 sleep 1
-if [ "${1:-}" = shots ]; then node help-shots.cjs; HELP_SHOTS=1 node related.cjs; exit; fi  # retake the help page pictures
+if [ "${1:-}" = shots ]; then node help-shots.cjs; HELP_SHOTS=1 node related.cjs; HELP_SHOTS=1 node ged-from.cjs; exit; fi  # retake the help page pictures
 node ../kin.test.mjs >/dev/null
 node ../coming-up.test.mjs >/dev/null
 node smoke.cjs
@@ -42,6 +42,7 @@ node faces.cjs
 node album-names.cjs
 node storage.cjs
 node related.cjs
+node ged-from.cjs
 # Help and Ancestors pages share the tree's top bar.
 (cd ../.. && node scripts/build-public-pages.mjs --from site/data/seed.json >/dev/null)
 node page-header-shots.cjs >/dev/null
