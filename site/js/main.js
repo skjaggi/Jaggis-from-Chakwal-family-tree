@@ -245,12 +245,32 @@ function renderBreadcrumbs() {
   crumbs.append(groupPhotoButton());
 }
 
-// Members: add people to the tree from a group photo (the Faces page). It
-// sits at the right end of the "Start tree from" line, on the Tree and List.
+// Members: "➕ Add people" at the right end of the "Start tree from" line, on
+// the Tree and List. It opens one small card with the ways to add people
+// (Sunil, 11 Dec 2026, as on the product site): type a person, or start from
+// a group photo.
 function groupPhotoButton() {
   if (store.preview || store.viewAs) return '';
-  return h('a.btn.small.group-photo-btn', { href: '#/faces', title: 'Pick out each face in a group photo, say who it is, and add new relatives to the tree' },
-    h('span', { 'aria-hidden': 'true' }, '📷'), h('span.long', 'Add people from a group photo'), h('span.short', 'Group photo'));
+  return h('button.btn.small.group-photo-btn.add-people-btn', { type: 'button', title: 'Add relatives: type them in, or start from a group photo', onclick: openAddPeople },
+    h('span', { 'aria-hidden': 'true' }, '➕'), h('span.long', 'Add people'), h('span.short', 'Add'));
+}
+
+function openAddPeople() {
+  const mine = myLineId();
+  let close;
+  const way = (icon, title, text, action) => h('div.add-way',
+    h('span.add-way-icon', { 'aria-hidden': 'true' }, icon),
+    h('div', h('strong', title), h('p.muted', text), action));
+  const body = h('div.add-ways',
+    way('✍️', 'Type a person',
+      mine ? 'Open your own box, then tap Add child, Add parent or Add partner. You can do the same on anyone\'s box in your branch.'
+        : 'Tap anyone\'s box on the tree, then tap Add child, Add parent or Add partner.',
+      mine ? h('button.btn.primary', { type: 'button', onclick: () => { close(); selectPerson(mine); } }, 'Open my box')
+        : h('button.btn.primary', { type: 'button', onclick: () => close() }, 'Go to the tree')),
+    way('📷', 'From a group photo',
+      'Choose a wedding or holiday photo, tap each face and say who it is. New relatives join the tree with their picture.',
+      h('button.btn', { type: 'button', onclick: () => { close(); location.hash = '#/faces'; } }, 'Choose a group photo')));
+  ({ close } = modal('Add people to the tree', body));
 }
 
 // The tree's "you are here" path (the generation of the person in the middle
