@@ -1202,3 +1202,8 @@ dialog.doc-dialog { width: min(1000px, 96vw); max-width: 96vw; }
   .form-cols .dates-row select { padding-left: 6px; padding-right: 2px; }
 }
 @media (min-width: 900px) { .form-cols .dates-married { display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px 10px; } .form-cols .dates-married > .field { grid-column: 1; } }
+
+/* Dashboard: children linked to one parent although that parent is married */
+.one-parent { list-style: none; margin: 6px 0 2px; padding: 0; font-size: 0.9rem; }
+.one-parent > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.one-parent-btns { display: flex; flex-wrap: wrap; gap: 6px; }
