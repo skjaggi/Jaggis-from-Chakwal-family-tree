@@ -37,9 +37,13 @@ async function open(b, opts, role) {
   pg.on('pageerror', e => fail(role + ': ' + e.message));
   pg.on('console', m => { if (m.type() === 'error') console.log('console:', m.text()); });
   await pg.goto('http://localhost:8765/#/tree'); await pg.waitForSelector('g.node');
-  // Members reach the page from the tree's "Add people from a group photo" button.
+  // Members reach the page from the tree's "➕ Add people" button › "Choose a group photo".
   const btn = pg.locator('.group-photo-btn');
-  if (role !== 'anon') { await btn.click(); await pg.waitForSelector('.faces-page'); } else if (await btn.count()) fail('visitor sees the group photo button');
+  if (role !== 'anon') {
+    await btn.click(); await pg.waitForSelector('dialog .add-way');
+    if (await pg.locator('dialog .add-way').count() !== 2) fail(role + ': Add people shows two ways');
+    await pg.click('dialog button:has-text("Choose a group photo")'); await pg.waitForSelector('.faces-page');
+  } else if (await btn.count()) fail('visitor sees the group photo button');
   else await pg.goto('http://localhost:8765/#/faces');
   await pg.waitForTimeout(1000);
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(200);
