@@ -3,7 +3,7 @@
 import { store } from './data.js';
 import { config } from './config.js';
 import { family } from './family.js';
-import { birthYear } from './model.js';
+import { birthYear, orderSiblings } from './model.js';
 
 // Who goes in a file that starts from one person: that person, everyone below
 // them (children, grandchildren and so on), and the husbands and wives of all
@@ -144,7 +144,8 @@ export function buildGedcom({ fromId = null, inLaws = false } = {}) {
         if (f.union.end_date) L(2, 'DATE', f.union.end_date);
       }
     }
-    for (const c of f.children) L(1, 'CHIL', indi.get(c.id));
+    // Oldest child first, as on the tree, so another program (or a re-import) keeps the order.
+    for (const c of orderSiblings(f.children.map((x) => fam.byId.get(x.id)), fam.details)) L(1, 'CHIL', indi.get(c.id));
   }
   L(0, 'TRLR');
   return lines.join('\r\n') + '\r\n';

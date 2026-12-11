@@ -21,6 +21,7 @@ sleep 1
 if [ "${1:-}" = shots ]; then node help-shots.cjs; HELP_SHOTS=1 node related.cjs; HELP_SHOTS=1 node ged-from.cjs; HELP_SHOTS=1 node spouse-children.cjs; exit; fi  # retake the help page pictures
 node ../kin.test.mjs >/dev/null
 node ../coming-up.test.mjs >/dev/null
+node ../siblings.test.mjs >/dev/null
 node smoke.cjs
 node signedin.cjs
 node owner.cjs

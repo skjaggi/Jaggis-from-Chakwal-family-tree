@@ -33,8 +33,7 @@ export function buildFamily({ people, details, parentChild, unions }) {
       return this.parentLinks(id).map((l) => ({ link: l, person: byId.get(l.parent_id) }));
     },
     children(id) {
-      return this.childLinks(id).map((l) => ({ link: l, person: byId.get(l.child_id) }))
-        .sort(bySiblingOrder);
+      return orderSiblings(this.childLinks(id).map((l) => ({ link: l, person: byId.get(l.child_id) })), det);
     },
     siblings(id) {
       const seen = new Set([id]);
@@ -78,7 +77,7 @@ export function buildFamily({ people, details, parentChild, unions }) {
   }
   fam.primaryParentLink = (id) => primary.get(id) || null;
   fam.treeChildren = (id) =>
-    people.filter((p) => primary.get(p.id)?.parent_id === id).sort(bySiblingOrder);
+    orderSiblings(people.filter((p) => primary.get(p.id)?.parent_id === id), det);
 
   // Default root: the founding ancestor with the most descendants.
   const countDesc = (id, seen = new Set()) => {
@@ -109,11 +108,59 @@ export function buildFamily({ people, details, parentChild, unions }) {
   return fam;
 }
 
-function bySiblingOrder(a, b) {
+function byEntryOrder(a, b) {
   const pa = a.person || a;
   const pb = b.person || b;
-  // Keep the order people were entered in (seed order), then by name.
+  // The order people were entered or imported in, then by name.
   return (pa._order ?? 0) - (pb._order ?? 0) || fullName(pa).localeCompare(fullName(pb));
+}
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+// A birth date as a number that sorts oldest first: 1961 -> 19610000,
+// "1961-03-12" or "12 Mar 1961" -> 19610312. No year: null.
+export function birthSortKey(v) {
+  if (!v) return null;
+  const s = String(v);
+  const y = s.match(/\d{4}/);
+  if (!y) return null;
+  let month = 0;
+  let day = 0;
+  const iso = s.match(/(\d{4})-(\d{1,2})(?:-(\d{1,2}))?/);
+  if (iso) {
+    month = +iso[2];
+    day = +(iso[3] || 0);
+  } else {
+    const name = s.toLowerCase().match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?/);
+    if (name) {
+      month = MONTHS.indexOf(name[1]) + 1;
+      const d = s.replace(y[0], '').match(/\b(\d{1,2})(?:st|nd|rd|th)?\b/);
+      day = d ? +d[1] : 0;
+    }
+  }
+  if (month > 12) month = 0;
+  if (day > 31) day = 0;
+  return +y[0] * 10000 + month * 100 + day;
+}
+
+// Brothers and sisters, oldest on the left. Those with a birth year are put
+// in birth order; those without one keep their place among them (the order
+// they were entered in), so one missing year does not push a child to the end.
+export function orderSiblings(list, details) {
+  const base = [...list].sort(byEntryOrder);
+  const keyOf = (x) => birthSortKey(details?.get((x.person || x).id)?.birth_date);
+  const slots = [];
+  const dated = [];
+  base.forEach((x, i) => {
+    const k = keyOf(x);
+    if (k != null) {
+      slots.push(i);
+      dated.push({ x, k, i });
+    }
+  });
+  dated.sort((a, b) => a.k - b.k || a.i - b.i);
+  slots.forEach((slot, n) => { base[slot] = dated[n].x; });
+  return base;
 }
 
 export function fullName(p, { title = true } = {}) {
