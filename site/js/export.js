@@ -4,9 +4,9 @@
 import { store } from './data.js';
 import { config } from './config.js';
 import { family } from './family.js';
-import { fullName, lifeLine, KIND_LABEL } from './model.js';
+import { fullName, shortName, lifeLine, KIND_LABEL } from './model.js';
 import { h, clear, initials } from './ui.js';
-import { downloadGedcom } from './gedcom.js';
+import { downloadGedcom, peopleFrom } from './gedcom.js';
 import { branchesOf } from './branches.js';
 
 function placeLine(d) {
@@ -91,6 +91,47 @@ function book(fam, rootId) {
         h('section.bk-section.bk-dir', h('h2', 'Everyone in the tree'), directory(fam)))))));
 }
 
+// The GEDCOM card: the whole tree, or one person and everyone below them
+// (Sunil, 11 Dec 2026: "download from Harbans Lal Jaggi and below").
+// #/export?from=<id> (the person card's button) opens it on that person.
+function gedcomCard(fam) {
+  const from = new URLSearchParams(location.hash.split('?')[1] || '').get('from');
+  const start = from && fam.byId.has(from) ? from : null;
+  const people = [...fam.byId.values()].sort((a, b) => shortName(a).localeCompare(shortName(b)));
+  const label = (p) => {
+    const years = lifeLine(p, fam.details.get(p.id));
+    const parent = fam.byId.get(fam.primaryParentLink(p.id)?.parent_id);
+    return `${shortName(p)}${years ? ` (${years})` : ''}${parent ? `, child of ${parent.given_name}` : ''}`;
+  };
+  const pick = h('select', { id: 'ged-from', 'aria-label': 'Start the file from' },
+    people.map((p) => h('option', { value: p.id, selected: p.id === (start || fam.defaultRootId) }, label(p))));
+  const inLaws = h('input', { type: 'checkbox' });
+  const count = h('p.muted.small.ged-count');
+  const whole = h('input', { type: 'radio', name: 'ged-which', value: 'whole', checked: !start });
+  const part = h('input', { type: 'radio', name: 'ged-which', value: 'from', checked: !!start });
+  const partBox = h('div.ged-from-box',
+    h('label.ged-pick', h('span', 'Start from'), pick),
+    h('label.check', inLaws, h('span', 'Also include the parents of husbands and wives')));
+  const update = () => {
+    partBox.hidden = !part.checked;
+    const n = part.checked ? peopleFrom(fam, pick.value, { inLaws: inLaws.checked }).size : fam.byId.size;
+    const who = part.checked ? `${shortName(fam.byId.get(pick.value))}, everyone below them and their husbands and wives` : 'everyone in the tree';
+    count.textContent = `${n} ${n === 1 ? 'person' : 'people'}: ${who}.`;
+  };
+  for (const el of [whole, part, pick, inLaws]) el.addEventListener('change', update);
+  update();
+  const download = () => downloadGedcom(part.checked ? { fromId: pick.value, inLaws: inLaws.checked } : {});
+  return h('section.dash-card.ged-card',
+    h('h2', 'GEDCOM (.ged), for genealogy programs'),
+    h('p', 'The standard file that family history programs and sites can import, such as Ancestry, FamilySearch, MyHeritage, Gramps and RootsMagic. It is not meant to be opened directly.'),
+    h('fieldset.ged-which', { 'aria-label': 'Who goes in the file' },
+      h('label.check', whole, h('span', 'The whole tree')),
+      h('label.check', part, h('span', 'One person and everyone below them'))),
+    partBox,
+    count,
+    h('button.btn', { type: 'button', onclick: download }, 'Download .ged file'));
+}
+
 export function renderExport(container) {
   const fam = store.fam;
   const rootId = fam.defaultRootId;
@@ -112,10 +153,7 @@ export function renderExport(container) {
         h('p', 'A family book: a cover page, the whole tree as an indented chart, and a page for everyone with their years, places and photo.'),
         h('p.muted.small', 'When the print window opens, choose "Save as PDF" as the printer (on iPhone: Share → Print → pinch out on the preview → Share → Save to Files).'),
         h('button.btn.primary', { type: 'button', onclick: makePdf }, 'Make the PDF')),
-      h('section.dash-card',
-        h('h2', 'GEDCOM (.ged), for genealogy programs'),
-        h('p', 'The standard file that family history programs and sites can import, such as Ancestry, FamilySearch, MyHeritage, Gramps and RootsMagic. It is not meant to be opened directly.'),
-        h('button.btn', { type: 'button', onclick: downloadGedcom }, 'Download .ged file'))),
+      gedcomCard(fam)),
     h('p.muted.small', store.signedIn ? 'Both include the private details you are allowed to see.' : 'Both include public details only. Family members who sign in also get the details of their branch.'),
     preview);
 }

@@ -161,7 +161,11 @@ export function renderPanel(container, id, { onSelect, onRoot, onClose, onSignIn
           link.confidence === 'uncertain' ? h('span.muted', ' (not confirmed)') : null,
           removeBtn('parent_child', link, q))))) : null,
       siblings.length ? h('section', h('h3', `Siblings (${siblings.length})`), h('ul', siblings.map((q) => personLink(q)))) : null,
-      h('p.related-row', relatedButton(id))),
+      h('p.related-row', relatedButton(id),
+        // A family tree file (GEDCOM) of this person and everyone below them
+        // (Sunil, 11 Dec 2026). Opens the Export page with them picked.
+        fam.childLinks(id).length ? h('a.btn.small.ged-from-btn', { href: `#/export?from=${id}`, title: 'Download a family tree file (GEDCOM) of this person and everyone below them' },
+          h('span', { 'aria-hidden': 'true' }, '⬇ '), 'Family file from here') : null)),
     lifeTimeline(id, onSelect),
 
     sourcesBox,
