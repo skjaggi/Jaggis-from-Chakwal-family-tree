@@ -6,6 +6,8 @@ This is the requirements document for the family tree website at **https://famil
 
 *History:* the first version of these requirements was written as a Claude Doc on 12 November 2026 ("Jaggi Family Tree App: Requirements"). It was not updated as features shipped, so on 18 November 2026 it was brought up to date and moved here, into the repository, where each pull request can update it. The Claude Doc now points here.
 
+> **Moved (25 Dec 2026).** The family tree now lives in the Family Tree app at **https://app.sjaggi.com/?family=jaggisofchakwal** ("Jaggis of Chakwal"). familytree.sjaggi.com is only a forwarding page (`moved/`, deployed by `.github/workflows/pages.yml`); the old site's code stays in `site/` and comes back by reverting the pull request that made the switch. The old Supabase project is kept read-only for two weeks as a safety net. How the move was done: `docs/JAGGI-MOVE.md` in the family-tree-product repository. This document describes the old site as it was.
+
 ---
 
 ## 1. Overview
@@ -29,6 +31,7 @@ The Jaggis of Chakwal family tree is a phone-friendly website where anyone can l
 
 | Release | Target | Status |
 |---|---|---|
+| 25 Dec 2026 | | **The tree moved into the Family Tree app** (jaggisofchakwal). familytree.sjaggi.com forwards there (old links keep the part after #); no daily rebuild; Help page says so. |
 | 10 Dec 2026 | | **From the family product** (Sunil): How are we related?, life timeline, Dates that don't fit, Coming up (birthdays and anniversaries), exact dates beside the years in Edit (birthday, day of death, wedding date), reminder emails (`coming-up` function), two-column Edit form on computers, new-top timing fix. New tables `birthdays`, `death_days`, `anniversaries`, `reminder_emails` (script 2026-12-10-dates-and-reminders.sql). Help sections 4, 5, 9 and 12. |
 | Version 1 | Thanksgiving, 26 Nov 2026 | **Live** since 13 Nov 2026, at familytree.sjaggi.com since 14 Nov. Several items first planned for version 2 shipped early: branch admins, custom domain, source and uncertainty fields on screen, edit history. |
 | Version 2 | Early 2027 | Planned: linked documents (certificates, letters), GEDCOM import, "How are we related?" between any two people. |
