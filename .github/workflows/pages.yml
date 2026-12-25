@@ -6,9 +6,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # Rebuild daily so the public ancestor pages follow changes made in the tree.
-  schedule:
-    - cron: '30 11 * * *'
+  # The family tree moved into the Family Tree app on 25 Dec 2026, so there is no
+  # daily rebuild any more. This site is now only a forwarding page (moved/).
+  # To bring the old site back, revert the pull request that made this change.
 
 permissions:
   contents: read
@@ -28,24 +28,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      # Stamp every script and stylesheet link with this commit, so a refresh
-      # always loads the new version instead of a cached old file.
-      - name: Cache-bust script and style links
-        run: |
-          v=${GITHUB_SHA::8}
-          sed -i -E "s#(from '\./[a-z0-9-]+\.js)'#\1?v=$v'#g" site/js/*.js
-          sed -i -E "s#(src=\"js/main\.js)\"#\1?v=$v\"#; s#(href=\"css/app\.css)\"#\1?v=$v\"#" site/*.html
-          grep -c "?v=$v" site/index.html site/js/main.js
-      # Plain pages for search engines: deceased family members only, public
-      # details only, plus sitemap.xml. If the database can't be reached the
-      # site still deploys, just without these pages.
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Build public ancestor pages and sitemap
-        run: node scripts/build-public-pages.mjs || echo "::warning::Public ancestor pages were not built"
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: moved
       - id: deployment
         uses: actions/deploy-pages@v4
